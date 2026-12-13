@@ -1,0 +1,602 @@
+{
+"en": {
+"en": "English",
+"nl": "Engels",
+"fr": "Anglais",
+"de": "Englisch"
+},
+"zh": {
+"en": "Chinese",
+"nl": "Chinees",
+"fr": "Chinois",
+"de": "Chinesisch"
+},
+"de": {
+"en": "German",
+"nl": "Duits",
+"fr": "Allemand",
+"de": "Deutsch"
+},
+"es": {
+"en": "Spanish",
+"nl": "Spaans",
+"fr": "Espagnol",
+"de": "Spanisch"
+},
+"ru": {
+"en": "Russian",
+"nl": "Russisch",
+"fr": "Russe",
+"de": "Russisch"
+},
+"ko": {
+"en": "Korean",
+"nl": "Koreaans",
+"fr": "Coréen",
+"de": "Koreanisch"
+},
+"fr": {
+"en": "French",
+"nl": "Frans",
+"fr": "Français",
+"de": "Französisch"
+},
+"ja": {
+"en": "Japanese",
+"nl": "Japans",
+"fr": "Japonais",
+"de": "Japanisch"
+},
+"pt": {
+"en": "Portuguese",
+"nl": "Portugees",
+"fr": "Portugais",
+"de": "Portugiesisch"
+},
+"tr": {
+"en": "Turkish",
+"nl": "Turks",
+"fr": "Turc",
+"de": "Türkisch"
+},
+"pl": {
+"en": "Polish",
+"nl": "Pools",
+"fr": "Polonais",
+"de": "Polnisch"
+},
+"ca": {
+"en": "Catalan",
+"nl": "Catalaans",
+"fr": "Catalan",
+"de": "Katalanisch"
+},
+"nl": {
+"en": "Dutch",
+"nl": "Nederlands",
+"fr": "Néerlandais",
+"de": "Niederländisch"
+},
+"ar": {
+"en": "Arabic",
+"nl": "Arabisch",
+"fr": "Arabe",
+"de": "Arabisch"
+},
+"sv": {
+"en": "Swedish",
+"nl": "Zweeds",
+"fr": "Suédois",
+"de": "Schwedisch"
+},
+"it": {
+"en": "Italian",
+"nl": "Italiaans",
+"fr": "Italien",
+"de": "Italienisch"
+},
+"id": {
+"en": "Indonesian",
+"nl": "Indonesisch",
+"fr": "Indonésien",
+"de": "Indonesisch"
+},
+"hi": {
+"en": "Hindi",
+"nl": "Hindi",
+"fr": "Hindi",
+"de": "Hindi"
+},
+"fi": {
+"en": "Finnish",
+"nl": "Fins",
+"fr": "Finnois",
+"de": "Finnisch"
+},
+"vi": {
+"en": "Vietnamese",
+"nl": "Vietnamees",
+"fr": "Vietnamien",
+"de": "Vietnamesisch"
+},
+"he": {
+"en": "Hebrew",
+"nl": "Hebreeuws",
+"fr": "Hébreu",
+"de": "Hebräisch"
+},
+"uk": {
+"en": "Ukrainian",
+"nl": "Oekraïens",
+"fr": "Ukrainien",
+"de": "Ukrainisch"
+},
+"el": {
+"en": "Greek",
+"nl": "Grieks",
+"fr": "Grec",
+"de": "Neugriechisch"
+},
+"ms": {
+"en": "Malay",
+"nl": "Maleis",
+"fr": "Malais",
+"de": "Malaiisch"
+},
+"cs": {
+"en": "Czech",
+"nl": "Tsjechisch",
+"fr": "Tchèque",
+"de": "Tschechisch"
+},
+"ro": {
+"en": "Romanian",
+"nl": "Roemeens",
+"fr": "Roumain",
+"de": "Rumänisch"
+},
+"da": {
+"en": "Danish",
+"nl": "Deens",
+"fr": "Danois",
+"de": "Dänisch"
+},
+"hu": {
+"en": "Hungarian",
+"nl": "Hongaars",
+"fr": "Hongrois",
+"de": "Ungarisch"
+},
+"ta": {
+"en": "Tamil",
+"nl": "Tamil",
+"fr": "Tamoul",
+"de": "Tamilisch"
+},
+"no": {
+"en": "Norwegian",
+"nl": "Noors",
+"fr": "Norvégien",
+"de": "Norwegisch"
+},
+"th": {
+"en": "Thai",
+"nl": "Thais",
+"fr": "Thaï",
+"de": "Thai"
+},
+"ur": {
+"en": "Urdu",
+"nl": "Urdu",
+"fr": "Ourdou",
+"de": "Urdu"
+},
+"hr": {
+"en": "Croatian",
+"nl": "Kroatisch",
+"fr": "Croate",
+"de": "Kroatisch"
+},
+"bg": {
+"en": "Bulgarian",
+"nl": "Bulgaars",
+"fr": "Bulgare",
+"de": "Bulgarisch"
+},
+"lt": {
+"en": "Lithuanian",
+"nl": "Litouws",
+"fr": "Lituanien",
+"de": "Litauisch"
+},
+"la": {
+"en": "Latin",
+"nl": "Latijn",
+"fr": "Latin",
+"de": "Lateinisch"
+},
+"mi": {
+"en": "Maori",
+"nl": "Maori",
+"fr": "Maori",
+"de": "Maori"
+},
+"ml": {
+"en": "Malayalam",
+"nl": "Malayalam",
+"fr": "Malayalam",
+"de": "Malayalam"
+},
+"cy": {
+"en": "Welsh",
+"nl": "Welsh",
+"fr": "Gallois",
+"de": "Walisisch"
+},
+"sk": {
+"en": "Slovak",
+"nl": "Slovaaks",
+"fr": "Slovaque",
+"de": "Slowakisch"
+},
+"te": {
+"en": "Telugu",
+"nl": "Telugu",
+"fr": "Télougou",
+"de": "Telugu"
+},
+"fa": {
+"en": "Persian",
+"nl": "Perzisch",
+"fr": "Persan",
+"de": "Persisch"
+},
+"lv": {
+"en": "Latvian",
+"nl": "Lets",
+"fr": "Letton",
+"de": "Lettisch"
+},
+"bn": {
+"en": "Bengali",
+"nl": "Bengaals",
+"fr": "Bengali",
+"de": "Bengalisch"
+},
+"sr": {
+"en": "Serbian",
+"nl": "Servisch",
+"fr": "Serbe",
+"de": "Serbisch"
+},
+"az": {
+"en": "Azerbaijani",
+"nl": "Azerbeidzjaans",
+"fr": "Azéri",
+"de": "Aserbaidschanisch"
+},
+"sl": {
+"en": "Slovenian",
+"nl": "Sloveens",
+"fr": "Slovène",
+"de": "Slowenisch"
+},
+"kn": {
+"en": "Kannada",
+"nl": "Kannada",
+"fr": "Kannara",
+"de": "Kannada"
+},
+"et": {
+"en": "Estonian",
+"nl": "Estlands",
+"fr": "Estonien",
+"de": "Estnisch"
+},
+"mk": {
+"en": "Macedonian",
+"nl": "Macedonisch",
+"fr": "Macédonien",
+"de": "Makedonisch"
+},
+"br": {
+"en": "Breton",
+"nl": "Bretons",
+"fr": "Breton",
+"de": "Bretonisch"
+},
+"eu": {
+"en": "Basque",
+"nl": "Baskisch",
+"fr": "Basque",
+"de": "Baskisch"
+},
+"is": {
+"en": "Icelandic",
+"nl": "IJslands",
+"fr": "Islandais",
+"de": "Isländisch"
+},
+"hy": {
+"en": "Armenian",
+"nl": "Armeens",
+"fr": "Arménien",
+"de": "Armenisch"
+},
+"ne": {
+"en": "Nepali",
+"nl": "Nepalees",
+"fr": "Népalais",
+"de": "Nepali"
+},
+"mn": {
+"en": "Mongolian",
+"nl": "Mongools",
+"fr": "Mongol",
+"de": "Mongolisch"
+},
+"bs": {
+"en": "Bosnian",
+"nl": "Bosnisch",
+"fr": "Bosniaque",
+"de": "Bosnisch"
+},
+"kk": {
+"en": "Kazakh",
+"nl": "Kazachs",
+"fr": "Kazakh",
+"de": "Kasachisch"
+},
+"sq": {
+"en": "Albanian",
+"nl": "Albanees",
+"fr": "Albanais",
+"de": "Albanisch"
+},
+"sw": {
+"en": "Swahili",
+"nl": "Swahili",
+"fr": "Swahili",
+"de": "Swahili"
+},
+"gl": {
+"en": "Galician",
+"nl": "Galiciaans",
+"fr": "Galicien",
+"de": "Galizisch"
+},
+"mr": {
+"en": "Marathi",
+"nl": "Marathi",
+"fr": "Marathe",
+"de": "Marathi"
+},
+"pa": {
+"en": "Punjabi",
+"nl": "Punjabi",
+"fr": "Pendjabi",
+"de": "Punjabi"
+},
+"si": {
+"en": "Sinhala",
+"nl": "Sinhala",
+"fr": "Singhalais",
+"de": "Singhalesisch"
+},
+"km": {
+"en": "Khmer",
+"nl": "Khmer",
+"fr": "Khmer",
+"de": "Khmer"
+},
+"sn": {
+"en": "Shona",
+"nl": "Shona",
+"fr": "Shona",
+"de": "Schona"
+},
+"yo": {
+"en": "Yoruba",
+"nl": "Yoruba",
+"fr": "Yoruba",
+"de": "Joruba"
+},
+"so": {
+"en": "Somali",
+"nl": "Somali",
+"fr": "Somali",
+"de": "Somali"
+},
+"af": {
+"en": "Afrikaans",
+"nl": "Afrikaans",
+"fr": "Afrikaans",
+"de": "Afrikaans"
+},
+"oc": {
+"en": "Occitan",
+"nl": "Occitan",
+"fr": "Occitan",
+"de": "Okzitanisch"
+},
+"ka": {
+"en": "Georgian",
+"nl": "Georgisch",
+"fr": "Géorgien",
+"de": "Georgisch"
+},
+"be": {
+"en": "Belarusian",
+"nl": "Wit-Russisch",
+"fr": "Biélorusse",
+"de": "Belarussisch"
+},
+"tg": {
+"en": "Tajik",
+"nl": "Tadzjieks",
+"fr": "Tadjik",
+"de": "Tadschikisch"
+},
+"sd": {
+"en": "Sindhi",
+"nl": "Sindhi",
+"fr": "Sindhi",
+"de": "Sindhi"
+},
+"gu": {
+"en": "Gujarati",
+"nl": "Gujarati",
+"fr": "Goudjarâtî",
+"de": "Gujarati"
+},
+"am": {
+"en": "Amharic",
+"nl": "Amhaars",
+"fr": "Amharique",
+"de": "Amharisch"
+},
+"yi": {
+"en": "Yiddish",
+"nl": "Jiddisch",
+"fr": "Yiddish",
+"de": "Jiddisch"
+},
+"lo": {
+"en": "Lao",
+"nl": "Lao",
+"fr": "Laotien",
+"de": "Laotisch"
+},
+"uz": {
+"en": "Uzbek",
+"nl": "Oezbeeks",
+"fr": "Ouzbek",
+"de": "Usbekisch"
+},
+"fo": {
+"en": "Faroese",
+"nl": "Faeröers",
+"fr": "Féroïen",
+"de": "Färöisch"
+},
+"ht": {
+"en": "Haitian",
+"nl": "Haïtiaans",
+"fr": "Haïtien",
+"de": "Haitianisch"
+},
+"ps": {
+"en": "Pashto",
+"nl": "Pasjtoe",
+"fr": "Pachto",
+"de": "Paschtunisch"
+},
+"tk": {
+"en": "Turkmen",
+"nl": "Turkmeens",
+"fr": "Turkmène",
+"de": "Turkmenisch"
+},
+"nn": {
+"en": "Norwegian Nynorsk",
+"nl": "Noors (Nynorsk)",
+"fr": "Norvégien nynorsk",
+"de": "Norwegisch Nynorsk"
+},
+"mt": {
+"en": "Maltese",
+"nl": "Maltees",
+"fr": "Maltais",
+"de": "Maltesisch"
+},
+"sa": {
+"en": "Sanskrit",
+"nl": "Sanskriet",
+"fr": "Sanskrit",
+"de": "Sanskrit"
+},
+"lb": {
+"en": "Luxembourgish",
+"nl": "Luxemburgs",
+"fr": "Luxembourgeois",
+"de": "Luxemburgisch"
+},
+"my": {
+"en": "Burmese",
+"nl": "Burmees",
+"fr": "Birman",
+"de": "Burmesisch"
+},
+"bo": {
+"en": "Tibetan",
+"nl": "Tibetaans",
+"fr": "Tibétain",
+"de": "Tibetisch"
+},
+"tl": {
+"en": "Tagalog",
+"nl": "Tagalog",
+"fr": "Tagalog",
+"de": "Tagalog"
+},
+"mg": {
+"en": "Malagasy",
+"nl": "Malagassisch",
+"fr": "Malgache",
+"de": "Malagasi"
+},
+"as": {
+"en": "Assamese",
+"nl": "Assamees",
+"fr": "Assamais",
+"de": "Assamesisch"
+},
+"tt": {
+"en": "Tatar",
+"nl": "Tatar",
+"fr": "Tatar",
+"de": "Tatarisch"
+},
+"haw": {
+"en": "Hawaiian",
+"nl": "Hawaiiaans",
+"fr": "Hawaïen",
+"de": "Hawaiianisch"
+},
+"ln": {
+"en": "Lingala",
+"nl": "Lingala",
+"fr": "Lingala",
+"de": "Lingala"
+},
+"ha": {
+"en": "Hausa",
+"nl": "Hausa",
+"fr": "Haoussa",
+"de": "Haussa"
+},
+"ba": {
+"en": "Bashkir",
+"nl": "Basjkiers",
+"fr": "Bachkir",
+"de": "Baschkirisch"
+},
+"jw": {
+"en": "Javanese",
+"nl": "Javaans",
+"fr": "Javanais",
+"de": "Javanisch"
+},
+"su": {
+"en": "Sundanese",
+"nl": "Soendanees",
+"fr": "Sundanais",
+"de": "Sundanesisch"
+},
+"yue": {
+"en": "Cantonese",
+"nl": "Kantonees",
+"fr": "Cantonais",
+"de": "Kantonesisch"
+}
+}

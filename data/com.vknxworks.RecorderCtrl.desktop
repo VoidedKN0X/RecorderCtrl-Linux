@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=RecorderCtrl
+GenericName=Voice Recorder
+Comment=Private, offline voice recorder with speech to text
+Exec=recorderctrl
+Icon=com.vknxworks.RecorderCtrl
+Terminal=false
+Categories=AudioVideo;Audio;Recorder;GTK;
+Keywords=Record;Recorder;Voice;Memo;Dictaphone;Audio;Transcribe;Speech;Whisper;
+StartupNotify=true
+SingleMainWindow=true
+X-Purism-FormFactor=Workstation;Mobile;
+Actions=record;
+
+[Desktop Action record]
+Name=Record
+Exec=recorderctrl --record

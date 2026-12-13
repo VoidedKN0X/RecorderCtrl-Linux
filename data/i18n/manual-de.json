@@ -1,0 +1,12 @@
+{
+ "Checking…": "Wird geprüft…",
+ "Close": "Schließen",
+ "Copied to the clipboard": "In die Zwischenablage kopiert",
+ "Copying the model… {percent}%": "Modell wird kopiert… {percent} %",
+ "Dark": "Dunkel",
+ "Follow system": "Wie System",
+ "Light": "Hell",
+ "Pure black": "Reines Schwarz",
+ "The PIN can't be recovered. RecorderCtrl will delete all recordings kept in the app, reset its settings and turn the app lock off. Copies you saved to the Recordings folder are not deleted.": "Die PIN kann nicht wiederhergestellt werden. RecorderCtrl löscht alle in der App gespeicherten Aufnahmen, setzt seine Einstellungen zurück und schaltet die App-Sperre aus. Kopien, die du im Ordner Recordings gespeichert hast, werden nicht gelöscht.",
+ "Theme": "Design"
+}

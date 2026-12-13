@@ -1,0 +1,9 @@
+#!/bin/sh
+# C++ compiler for whisper.cpp on the phone: clang++ aimed at Alpine aarch64 musl, using the sysroot's libstdc++.
+# cc-rs adds its own --target, which would hide Alpine's libstdc++ headers: it's dropped.
+SR="${CHATCTRL_SYSROOT:-$HOME/.cache/chatctrl-linux/sysroot-aarch64}"
+for a in "$@"; do
+    shift
+    case "$a" in --target=*) ;; *) set -- "$@" "$a" ;; esac
+done
+exec clang++ --target=aarch64-alpine-linux-musl --sysroot="$SR" -fuse-ld=lld "$@"

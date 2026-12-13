@@ -1,0 +1,65 @@
+/* Ctrl series look (VKNXWorks), from the Android app's Theme.kt. Colours come from theme-light.css / theme-dark.css. */
+/* Shapes: cards 22, hero 30, controls 14-16. */
+.card, list.boxed-list, .boxed-list { border-radius: 22px; }
+button:not(.circular):not(.flat):not(.pill):not(.chip) { border-radius: 14px; }
+entry, .entry { border-radius: 14px; }
+.dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
+/* The floating tab bar: flat glass (92%) with a hairline border, no blur or shadow. */
+.ctrl-tabbar {
+  margin: 0 20px 14px 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-bg-color) 92%, transparent);
+  border: 1px solid var(--ctrl-border);
+  box-shadow: none;
+}
+.ctrl-tabbar viewswitcher button { border-radius: 999px; }
+.ctrl-tabbar viewswitcher button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.tab-content > viewport > clamp > box { margin-bottom: 96px; }
+
+/* RecorderCtrl */
+.wordmark { font-weight: 600; font-size: 14px; color: var(--ctrl-muted); margin-left: 8px; }
+.tab-title { font-size: 26px; font-weight: 600; }
+.ctrl-label { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 11px; letter-spacing: 1px; color: var(--ctrl-muted); }
+.mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; }
+.mono-strong { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; }
+.profile-button { min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.profile-badge { min-width: 10px; min-height: 10px; border-radius: 4px; background: var(--accent-bg-color); margin: 2px; }
+.hero { padding: 8px 4px 4px 4px; }
+.ring { color: var(--accent-bg-color); }
+.hero-number { font-size: 48px; font-weight: 600; letter-spacing: -2px; font-feature-settings: "tnum"; }
+.hero-line { font-size: 15px; margin-top: 6px; }
+.range { color: var(--accent-bg-color); }
+.big-button { padding: 4px 8px; min-height: 64px; font-size: 16px; font-weight: 600; }
+.big-square { min-height: 64px; min-width: 64px; padding: 0; }
+.accent-button { background: var(--accent-bg-color); color: var(--accent-fg-color); min-height: 48px; font-weight: 600; }
+.accent-button:disabled { background: var(--ctrl-raised); color: var(--ctrl-muted); }
+.outline-button { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); min-height: 48px; font-weight: 600; }
+.danger-icon { color: var(--error-color); }
+.square-button { min-width: 44px; min-height: 44px; padding: 0; background: transparent; border: 1px solid var(--ctrl-border); }
+.square-button:disabled { opacity: 0.4; }
+.warning-card { background: var(--card-bg-color); border: 1px solid color-mix(in srgb, var(--ctrl-warning) 45%, transparent); border-radius: 16px; padding: 12px 14px; }
+.warning-icon { color: var(--ctrl-warning); }
+.rec-card { border-radius: 22px; border: 1px solid var(--card-bg-color); background: var(--card-bg-color); padding: 14px; }
+.rec-card.expanded { border-color: var(--ctrl-border); }
+.play-tile { min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; background: var(--ctrl-raised); }
+.play-tile.playing { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.chip { border-radius: 9px; padding: 3px 10px; min-height: 28px; border: 1px solid var(--ctrl-border); background: transparent; }
+.running-card { border-radius: 16px; padding: 10px 12px; background: var(--ctrl-raised); }
+.ctrl-progress trough { min-height: 6px; border-radius: 3px; background: var(--ctrl-raised); }
+.ctrl-progress progress { min-height: 6px; border-radius: 3px; background: var(--accent-bg-color); }
+.ctrl-scale trough { background: var(--ctrl-raised); min-height: 4px; }
+.ctrl-scale highlight { background: var(--accent-bg-color); }
+.ctrl-scale slider { background: var(--accent-bg-color); min-width: 18px; min-height: 18px; box-shadow: none; }
+.player-bar { padding: 4px 16px; }
+.line { padding: 8px 16px; min-height: 28px; }
+.line.current { background: var(--ctrl-raised); }
+.line.current .line-time { color: var(--accent-color); }
+.line-text { font-size: 16px; }
+.message-tile { min-width: 72px; min-height: 72px; border-radius: 24px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.avatar-tile { border-radius: 22px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 68px; min-height: 68px; }
+.footer-badges { font-weight: 700; font-size: 0.75em; letter-spacing: 1.5px; color: var(--ctrl-muted); }
+/* The app lock */
+.lock-badge { border-radius: 24px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 72px; min-height: 72px; }
+.brand { font-weight: 700; font-size: 0.75em; letter-spacing: 2px; color: var(--ctrl-muted); }
+.pin-dots { font-size: 28px; letter-spacing: 8px; }
+.pin-key { min-width: 72px; min-height: 56px; font-size: 22px; border-radius: 999px; }

@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//! The recordings (Recordings.kt): audio files in RecorderCtrl's private folder, which other apps
+//! don't read, and a small index with their names and lengths. Other apps only get a recording
+//! when you share it or save a copy.
+//!
+//! The index (`recordings.json`) is encrypted at rest with the data key (see keys.rs); the audio
+//! files are not (they rely on the phone's storage encryption). An index that can't be opened is
+//! kept aside, never overwritten, and gives its names back once it opens again. Recordings cut
+//! off by a crash or power loss (`.part` files) are kept when they can still be read.
+//!
+//! Everything here that touches files runs on worker threads; [`list`] is a cheap snapshot.
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use serde::{Deserialize, Serialize};
+
+use crate::data::{keys, paths, transcripts};
+use crate::events::{self, Event};
+
+/// One saved recording.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Recording {
+    pub id: i64,
+    pub file: String,
+    pub name: String,
+    pub created_at: i64,
+    pub duration_ms: i64,
+    pub size_bytes: i64,
+    pub mime: String,
+    /// Moments marked while recording (ms from the start), in order.
+    #[serde(default)]
+    pub bookmarks: Vec<i64>,
+}
+
+impl Recording {
+    pub fn path(&self) -> PathBuf {
+        paths::recordings_dir().join(&self.file)
+    }
+    pub fn ext(&self) -> &str {
+        self.file.rsplit_once('.').map(|x| x.1).unwrap_or("m4a")
+    }
+}
+
+const INDEX: &str = "recordings.json";
+const INDEX_ASIDE: &str = "recordings.json.unreadable";
+
+static LIST: Mutex<Vec<Recording>> = Mutex::new(Vec::new());
+static LOCK: Mutex<()> = Mutex::new(());
+static LOADED: AtomicBool = AtomicBool::new(false);
+/// An index that can't be opened couldn't be moved aside: nothing is written over it in this run.
+static BLOCKED: AtomicBool = AtomicBool::new(false);
+
+pub fn list() -> Vec<Recording> {
+    LIST.lock().unwrap().clone()
+}
+
+pub fn get(id: i64) -> Option<Recording> {
+    LIST.lock().unwrap().iter().find(|r| r.id == id).cloned()
+}
+
+pub fn loaded() -> bool {
+    LOADED.load(Ordering::SeqCst)
+}
+
+fn index_path() -> PathBuf {
+    paths::files_dir().join(INDEX)
+}
+
+pub fn mime_of(name: &str) -> &'static str {
+    match name.rsplit_once('.').map(|x| x.1.to_lowercase()).as_deref() {
+        Some("ogg") | Some("opus") => "audio/ogg",
+        Some("m4a") | Some("mp4") | Some("aac") => "audio/mp4",
+        Some("wav") => "audio/wav",
+        _ => "audio/*",
+    }
+}
+
+/// The length of an audio file in ms (0 when it can't be read). Worker thread.
+pub fn duration_of(f: &Path) -> i64 {
+    crate::rec::media::duration_ms(f)
+}
+
+fn decode(plain: &[u8]) -> Option<Vec<Recording>> {
+    serde_json::from_slice(plain).ok()
+}
+
+fn open_sealed(bytes: &[u8]) -> Option<Vec<u8>> {
+    let key = keys::get(false)?;
+    keys::open(&key, bytes)
+}
+
+fn aside_indexes() -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = std::fs::read_dir(paths::files_dir())
+        .map(|rd| rd.flatten().map(|e| e.path()).filter(|p| p.is_file() && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(INDEX_ASIDE))).collect())
+        .unwrap_or_default();
+    v.sort();
+    v
+}
+
+fn move_index_aside() -> bool {
+    let mut aside = paths::files_dir().join(INDEX_ASIDE);
+    if aside.exists() {
+        aside = paths::files_dir().join(format!("{INDEX_ASIDE}.{}", paths::now_ms()));
+    }
+    std::fs::rename(index_path(), aside).is_ok()
+}
+
+fn recover_aside() -> Vec<(PathBuf, Vec<Recording>)> {
+    aside_indexes()
+        .into_iter()
+        .filter_map(|f| {
+            let bytes = std::fs::read(&f).ok()?;
+            if !keys::is_sealed(&bytes) {
+                return None;
+            }
+            let list = open_sealed(&bytes).and_then(|p| decode(&p))?;
+            Some((f, list))
+        })
+        .collect()
+}
+
+/// Writes the index in one step: encrypted when there's a data key, the plain file otherwise.
+fn write(list: &[Recording]) -> bool {
+    if BLOCKED.load(Ordering::SeqCst) {
+        return false;
+    }
+    let Ok(plain) = serde_json::to_vec(list) else { return false };
+    let bytes = match keys::get(true).and_then(|k| keys::seal(&k, &plain)) {
+        Some(b) => b,
+        None => plain,
+    };
+    paths::write_atomic(&index_path(), &bytes).is_ok()
+}
+
+fn file_stem(name: &str) -> &str {
+    name.rsplit_once('.').map(|x| x.0).unwrap_or(name)
+}
+
+/// Reads the index, keeps recordings whose file is there, and recovers ones that were cut off.
+/// [active] is the file being recorded right now, which is left alone. Worker thread.
+pub fn load(active: Option<&Path>) {
+    let _g = LOCK.lock().unwrap();
+    let dir = paths::recordings_dir();
+    let key = keys::get(true);
+    let bytes = std::fs::read(index_path()).ok();
+    let was_sealed = bytes.as_deref().is_some_and(keys::is_sealed);
+    let plain = match &bytes {
+        Some(b) if was_sealed => open_sealed(b),
+        Some(b) => Some(b.clone()),
+        None => None,
+    };
+    if was_sealed && plain.is_none() && !move_index_aside() {
+        BLOCKED.store(true, Ordering::SeqCst);
+    }
+    let on_disk = plain.as_deref().and_then(decode).unwrap_or_default();
+    let recovered = recover_aside();
+    let mut saved = on_disk.clone();
+    for (_, old) in &recovered {
+        let have: std::collections::HashSet<String> = saved.iter().map(|r| r.file.clone()).collect();
+        saved = saved
+            .into_iter()
+            .map(|cur| match old.iter().find(|o| o.file == cur.file) {
+                // Only over an entry rebuilt from its file (named after it), never over a name chosen since.
+                Some(was) if cur.name == file_stem(&cur.file) => was.clone(),
+                _ => cur,
+            })
+            .collect();
+        saved.extend(old.iter().filter(|o| !have.contains(&o.file)).cloned());
+    }
+    // A recording interrupted by a crash or power loss: kept when it can still be read.
+    let mut rescued_names = std::collections::HashSet::new();
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+            if !name.ends_with(".part") || active.is_some_and(|a| a == p) {
+                continue;
+            }
+            if name.ends_with(".wav.part") {
+                crate::rec::wav::repair(&p);
+            }
+            let target = dir.join(name.trim_end_matches(".part"));
+            rescued_names.insert(name.trim_end_matches(".part").to_string());
+            if crate::rec::media::scan(&p) <= 0 || std::fs::rename(&p, &target).is_err() {
+                let _ = std::fs::remove_file(&p);
+            }
+        }
+    }
+    let rescued: std::collections::HashSet<String> = rescued_names;
+    let known: Vec<Recording> = saved.into_iter().filter(|r| dir.join(&r.file).is_file()).collect();
+    let names: std::collections::HashSet<String> = known.iter().map(|r| r.file.clone()).collect();
+    let mut found = vec![];
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+            if !p.is_file() || name.ends_with(".part") || name.ends_with(".new") || transcripts::is_transcript_file(&name) || names.contains(&name) {
+                continue;
+            }
+            let d = if rescued.contains(&name) { crate::rec::media::scan(&p) } else { duration_of(&p) };
+            if d > 0 {
+                let modified = e.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|t| t.as_millis() as i64).unwrap_or(0);
+                let size = e.metadata().map(|m| m.len() as i64).unwrap_or(0);
+                found.push(Recording { id: modified, file: name.clone(), name: file_stem(&name).to_string(), created_at: modified, duration_ms: d, size_bytes: size, mime: mime_of(&name).into(), bookmarks: vec![] });
+            }
+        }
+    }
+    let mut all: Vec<Recording> = known;
+    for f in found {
+        if !all.iter().any(|r| r.file == f.file) {
+            all.push(f);
+        }
+    }
+    all.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+    *LIST.lock().unwrap() = all.clone();
+    LOADED.store(true, Ordering::SeqCst);
+    if all != on_disk {
+        if write(&all) {
+            for (f, _) in recovered {
+                let _ = std::fs::remove_file(f);
+            }
+        }
+    } else if bytes.is_some() && !was_sealed && key.is_some() {
+        // A plain index from before encryption: replaced by its encrypted copy.
+        write(&all);
+    }
+    events::send(Event::Recordings);
+}
+
+fn change(f: impl FnOnce(Vec<Recording>) -> Vec<Recording>) {
+    let _g = LOCK.lock().unwrap();
+    let cur = LIST.lock().unwrap().clone();
+    let mut next = f(cur);
+    next.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+    *LIST.lock().unwrap() = next.clone();
+    write(&next);
+    events::send(Event::Recordings);
+}
+
+/// A new file to record into; it gets its real name when the recording is saved.
+pub fn new_part_file(ext: &str, created_at: i64) -> PathBuf {
+    paths::recordings_dir().join(format!("rec_{created_at}.{ext}.part"))
+}
+
+/// Adds a finished recording; returns it, or None when the file is empty or unreadable. Worker thread.
+pub fn add(part: &Path, name: &str, created_at: i64, bookmarks: &[i64]) -> Option<Recording> {
+    let fname = part.file_name()?.to_str()?.trim_end_matches(".part").to_string();
+    let target = paths::recordings_dir().join(&fname);
+    std::fs::rename(part, &target).ok()?;
+    let d = duration_of(&target);
+    let size = std::fs::metadata(&target).map(|m| m.len() as i64).unwrap_or(0);
+    if d <= 0 || size == 0 {
+        let _ = std::fs::remove_file(&target);
+        return None;
+    }
+    let mut marks: Vec<i64> = bookmarks.iter().copied().filter(|b| (0..=d).contains(b)).collect();
+    marks.sort();
+    marks.dedup();
+    let r = Recording { id: created_at, file: fname.clone(), name: name.chars().take(80).collect(), created_at, duration_ms: d, size_bytes: size, mime: mime_of(&fname).into(), bookmarks: marks };
+    let r2 = r.clone();
+    change(move |l| {
+        let mut l: Vec<Recording> = l.into_iter().filter(|x| x.file != r2.file).collect();
+        l.push(r2);
+        l
+    });
+    Some(r)
+}
+
+/// Trims or cuts [r] into a new recording named [name] (the original stays). Bookmarks move along.
+pub fn edit(r: &Recording, mode: crate::rec::editor::Mode, start_ms: i64, end_ms: i64, name: &str) -> Option<Recording> {
+    let now = paths::now_ms().max(r.created_at + 1);
+    let part = new_part_file(r.ext(), now);
+    if crate::rec::editor::edit(&r.path(), &part, mode, start_ms, end_ms).is_err() {
+        let _ = std::fs::remove_file(&part);
+        return None;
+    }
+    let marks = crate::rec::editor::map_bookmarks(mode, &r.bookmarks, start_ms, end_ms);
+    add(&part, name, now, &marks)
+}
+
+pub fn rename(id: i64, name: &str) {
+    let name: String = name.trim().chars().take(80).collect();
+    if name.is_empty() {
+        return;
+    }
+    change(move |l| l.into_iter().map(|mut r| {
+        if r.id == id {
+            r.name = name.clone();
+        }
+        r
+    }).collect());
+}
+
+/// Deletes the recording and its transcript.
+pub fn delete(r: &Recording) {
+    let _ = std::fs::remove_file(r.path());
+    transcripts::delete_files(&r.file);
+    let id = r.id;
+    change(move |l| l.into_iter().filter(|x| x.id != id).collect());
+}
+
+/// Saves a copy to ~/Recordings/RecorderCtrl, where other apps can see it. Returns its path.
+pub fn export_copy(r: &Recording) -> Option<PathBuf> {
+    let target = paths::unique(&paths::public_dir(), &paths::safe_name(&r.name), r.ext());
+    match std::fs::copy(r.path(), &target) {
+        Ok(_) => Some(target),
+        Err(_) => {
+            let _ = std::fs::remove_file(&target);
+            None
+        }
+    }
+}
+
+/// A copy named after the recording, for another app (Share). Returns its path.
+pub fn share_copy(r: &Recording) -> Option<PathBuf> {
+    let dir = paths::share_dir();
+    let target = dir.join(format!("{}.{}", paths::safe_name(&r.name), r.ext()));
+    let _ = std::fs::remove_file(&target);
+    std::fs::copy(r.path(), &target).ok()?;
+    Some(target)
+}
+
+/// Removes everything, transcripts included ("Forgot PIN?").
+pub fn delete_all() {
+    {
+        let _g = transcripts::FILE_LOCK.lock().unwrap();
+        if let Ok(rd) = std::fs::read_dir(paths::recordings_dir()) {
+            for e in rd.flatten() {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    }
+    {
+        let _g = LOCK.lock().unwrap();
+        for f in aside_indexes() {
+            let _ = std::fs::remove_file(f);
+        }
+        if BLOCKED.swap(false, Ordering::SeqCst) {
+            let _ = std::fs::remove_file(index_path());
+        }
+    }
+    change(|_| vec![]);
+}
