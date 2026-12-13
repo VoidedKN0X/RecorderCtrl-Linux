@@ -15,6 +15,8 @@ use rand::RngCore;
 const MAGIC: &[u8] = b"RCSEAL1\n";
 
 static KEY: Mutex<Option<[u8; 32]>> = Mutex::new(None);
+/// One look-up (and at most one new key) at a time: the list and the transcripts load together.
+static GETTING: Mutex<()> = Mutex::new(());
 
 fn attrs() -> HashMap<&'static str, String> {
     HashMap::from([("application", crate::APP_ID.to_string()), ("kind", "data-key".to_string())])
@@ -50,6 +52,7 @@ pub fn get(create: bool) -> Option<[u8; 32]> {
     if std::env::var_os("RECORDERCTRL_NO_KEYRING").is_some() {
         return None;
     }
+    let _one_at_a_time = GETTING.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(k) = *KEY.lock().unwrap() {
         return Some(k);
     }
