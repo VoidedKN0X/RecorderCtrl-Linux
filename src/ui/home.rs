@@ -28,7 +28,7 @@ pub fn profile_button(win: &Window) -> gtk::Widget {
 
 /// The top of a tab (TabTitle): the wordmark and the profile picture.
 pub fn tab_bar(win: &Window, trailing: Option<gtk::Widget>, profile: bool) -> adw::HeaderBar {
-    let h = adw::HeaderBar::builder().show_title(false).show_end_title_buttons(false).show_start_title_buttons(false).build();
+    let h = adw::HeaderBar::builder().show_title(false).show_end_title_buttons(false).show_start_title_buttons(false).css_classes(["tab-top"]).build();
     let wm = gtk::Label::builder().label("RecorderCtrl").css_classes(["wordmark"]).build();
     h.pack_start(&wm);
     if profile {
@@ -43,7 +43,6 @@ pub fn tab_bar(win: &Window, trailing: Option<gtk::Widget>, profile: bool) -> ad
 /// The big title of a tab, with an optional mono label above it.
 pub fn tab_title(title: &str, label: Option<&str>) -> gtk::Box {
     let b = vbox(6);
-    b.set_margin_start(4);
     b.set_margin_bottom(6);
     if let Some(l) = label {
         b.append(&ctrl_label(l));

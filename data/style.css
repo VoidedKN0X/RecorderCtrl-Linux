@@ -45,6 +45,9 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 
 /* Tab tops (TabTitle): "RecorderCtrl" small in the muted tone, then the tab's title, 24 semibold. */
 .wordmark { font-weight: 600; font-size: 14px; letter-spacing: 0; color: var(--ctrl-muted); margin-left: 8px; }
+/* A tab's top bar (TabTitle): with the header bar's own 6, the wordmark 20 in and the profile picture 20
+   from the right, like the content under it. */
+headerbar.tab-top { padding-left: 6px; padding-right: 14px; }
 .tab-title { font-size: 24px; font-weight: 600; }
 /* Section labels (CtrlType.Label): the system monospace font, 11, upper case. */
 .ctrl-label { font-family: monospace; font-weight: 400; font-size: 11px; letter-spacing: 1.5px; color: var(--ctrl-muted); }
@@ -111,8 +114,10 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 
 /* Sub screen top bars (ScreenTopBar): a 44 square back button with a thin edge, then the title on the
    left (titleLarge, 18 semibold); the You page has a close button and a centred PROFILE label. */
-headerbar.ctrl-backbar { padding: 12px 12px 8px 16px; min-height: 48px; background: var(--window-bg-color); box-shadow: none; }
-headerbar.ctrl-backbar .square-button { margin-right: 14px; }
+/* A header bar adds 6 of its own on each side: the back square 20 from the left, the last action 20 from
+   the right (CtrlBackBar: Gutter on both sides). */
+headerbar.ctrl-backbar { padding: 12px 14px 8px 14px; min-height: 48px; background: var(--window-bg-color); box-shadow: none; }
+headerbar.ctrl-backbar .start > .square-button { margin-right: 14px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .back-title { font-size: 18px; font-weight: 600; }
 .back-sub { font-family: monospace; font-size: 12px; color: var(--ctrl-muted); }
