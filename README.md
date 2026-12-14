@@ -59,7 +59,8 @@ Part of the Ctrl series by VKNXWorks.
   colour family (soft light ones in light mode), worked out from the phone's accent colour ("Colour from
   wallpaper", on by default) or RecorderCtrl's own mint; settings lists as solid rounded blocks with icons
   in small tiles, accent switches with a white knob and a light tick, the recording time inside the
-  glowing Pulse ring, and the floating pill tab bar (see-through, or solid with Reduce transparency).
+  glowing Pulse ring, and the floating pill tab bar (see-through over a blur of what scrolls under it, or solid with nothing
+  blurred with Reduce transparency).
   Dark and light follow Phosh's dark-style setting or your choice (System, Light, Dark, Black: Black
   keeps a true-black background). System fonts only; the app icon is the Android one
 - A hidden easter egg
@@ -110,7 +111,9 @@ For checking on a device: `RECORDERCTRL_TEST=1` runs a separate test instance (i
 keyring item and media player name, so it never reaches a running RecorderCtrl; use it with
 `RECORDERCTRL_DATA` pointing at a temporary folder), `RECORDERCTRL_TEST_SOURCE=sine` records a test tone instead of the microphone,
 `RECORDERCTRL_TAB=recordings`, `RECORDERCTRL_PAGE=you|settings|transcript:N|edit:N`, and
-`RECORDERCTRL_STEPS=rec-start@1,rec-pause@3,…` runs actions at those seconds.
+`RECORDERCTRL_STEPS=rec-start@1,rec-pause@3,…` runs actions at those seconds. `RECORDERCTRL_TEST_FRAMES=12`
+scrolls the visible list for 4 s after 12 s and prints the frame times (`CTRL_BLUR=0` turns the blur
+behind the tab bar off, `CTRL_BLUR_RADIUS=<px>` changes its radius).
 
 ## Licence
 
@@ -129,8 +132,6 @@ background while the setting is on (and starts at login for it). **Pausing for i
 apps**: only calls in the Calls app (phone and SIP) and ModemManager can be seen. **Apps asking Android for
 a voice recording** map to `recorderctrl --record-for FILE`. **The Android app's microphone processing
 modes** map to PipeWire's echo-cancel source and a filter, as above. **Per-app language** is an Android
-setting; RecorderCtrl follows the phone's language. **The blur under the floating tab bar**: GTK has no
-backdrop blur, so the bar is see-through without blurring what scrolls under it (Reduce transparency
-makes it solid, as on Android). **The app icon** is the Android one on its coral tile; Phosh has no themed
+setting; RecorderCtrl follows the phone's language. **The app icon** is the Android one on its coral tile; Phosh has no themed
 (monochrome) icons. **"Colour from wallpaper"** uses the accent colour chosen in the phone's settings
 (libadwaita's), the closest thing Phosh has to Android's wallpaper colours.

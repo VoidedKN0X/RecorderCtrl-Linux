@@ -115,7 +115,18 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     let bar = floating_bar(&stack, &tabs);
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&stack));
-    overlay.add_overlay(&bar);
+    // It floats over the page with the page blurred behind it (blurbar.rs): Island.kt's islandBar blurs
+    // 44 dp under its 42% bar tone. GSK at 44 drops the recordings
+    // list to ~58 fps on the FP6; 20 keeps ~104 fps (p95 16.5 ms, no blur ~115).
+    crate::ui::blurbar::set_radius(20.0);
+    let bar_blur = crate::ui::blurbar::BlurBar::new(&bar, &stack, 999.0, false);
+    bar_blur.set_halign(gtk::Align::Center);
+    bar_blur.set_valign(gtk::Align::End);
+    overlay.add_overlay(&bar_blur);
+    // RECORDERCTRL_TEST_FRAMES=12: after 12 s, scrolls the visible list for 4 s and prints the frame times.
+    if crate::test_mode() {
+        crate::ui::frametest::schedule(&stack, "RECORDERCTRL_TEST_FRAMES");
+    }
     {
         let s = stack.clone();
         win.set_select_tab(Rc::new(move |name: &str| s.set_visible_child_name(name)));

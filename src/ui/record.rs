@@ -95,7 +95,6 @@ fn ring(fraction: Rc<Cell<f64>>) -> gtk::DrawingArea {
         // PulseColors.Glow (the mint, or the wallpaper's colour) on CtrlHeroRing's track.
         let pal = crate::theme::palette();
         let accent = pal.accent;
-        let dark = pal.dark;
         let stroke = 18.0;
         let (cx, cy) = (width as f64 / 2.0, height as f64 / 2.0);
         let r = (width.min(height) as f64) / 2.0 - stroke / 2.0 - 8.0;
@@ -110,30 +109,44 @@ fn ring(fraction: Rc<Cell<f64>>) -> gtk::DrawingArea {
         }
         let (a0, a1) = (-PI / 2.0, -PI / 2.0 + fr * 2.0 * PI);
         let (ar, ag, ab) = (accent.0 as f64, accent.1 as f64, accent.2 as f64);
-        cr.set_line_cap(gtk::cairo::LineCap::Round);
-        // The glow: wide, faint strokes under the ring, in place of Compose's 14dp blur (0.55 dark, 0.35 light).
-        let glow = if dark { 0.55 } else { 0.35 };
-        for (width_add, alpha) in [(26.0, 0.10), (16.0, 0.16), (8.0, 0.24)] {
-            cr.set_source_rgba(ar, ag, ab, glow * alpha);
-            cr.set_line_width(stroke + width_add);
-            cr.arc(cx, cy, r, a0, a1);
-            let _ = cr.stroke();
-        }
-        // The arc, lighter half-way round (a sweep from the accent to a paler accent and back).
-        let steps = (fr * 120.0).ceil().max(1.0) as i32;
-        cr.set_line_width(stroke);
-        for i in 0..steps {
-            let s = a0 + (a1 - a0) * i as f64 / steps as f64;
-            let e = a0 + (a1 - a0) * (i + 1) as f64 / steps as f64;
-            let pos = (i as f64 / 120.0).min(1.0);
-            let mix = 0.45 * (1.0 - (2.0 * pos - 1.0).abs());
-            cr.set_source_rgb(ar + (1.0 - ar) * mix, ag + (1.0 - ag) * mix, ab + (1.0 - ab) * mix);
-            cr.set_line_cap(if i == 0 || i == steps - 1 { gtk::cairo::LineCap::Round } else { gtk::cairo::LineCap::Butt });
-            cr.arc(cx, cy, r, s, e + 0.002);
-            let _ = cr.stroke();
-        }
+        arc(cr, (ar, ag, ab), 1.0, stroke, (cx, cy, r), a0, a1, fr);
     });
     da
+}
+
+/// The lit part of the ring: lighter half-way round (a sweep from the accent to a paler accent and back).
+#[allow(clippy::too_many_arguments)]
+fn arc(cr: &gtk::cairo::Context, (ar, ag, ab): (f64, f64, f64), alpha: f64, stroke: f64, (cx, cy, r): (f64, f64, f64), a0: f64, a1: f64, fr: f64) {
+    let steps = (fr * 120.0).ceil().max(1.0) as i32;
+    cr.set_line_width(stroke);
+    for i in 0..steps {
+        let s = a0 + (a1 - a0) * i as f64 / steps as f64;
+        let e = a0 + (a1 - a0) * (i + 1) as f64 / steps as f64;
+        let pos = (i as f64 / 120.0).min(1.0);
+        let mix = 0.45 * (1.0 - (2.0 * pos - 1.0).abs());
+        cr.set_source_rgba(ar + (1.0 - ar) * mix, ag + (1.0 - ag) * mix, ab + (1.0 - ab) * mix, alpha);
+        cr.set_line_cap(if i == 0 || i == steps - 1 { gtk::cairo::LineCap::Round } else { gtk::cairo::LineCap::Butt });
+        cr.arc(cx, cy, r, s, e + 0.002);
+        let _ = cr.stroke();
+    }
+}
+
+/// The ring's glow: a copy of the lit part at 55% (35% in light) under it, blurred 14 like Compose's
+/// Modifier.blur(14.dp) (glow.rs). Redrawn with the ring.
+fn ring_glow(da: &gtk::DrawingArea, fraction: Rc<Cell<f64>>) -> crate::ui::glow::Glow {
+    crate::ui::glow::Glow::new(da, 14.0, move |cr, width, height| {
+        let fr = fraction.get().clamp(0.0, 1.0);
+        if fr <= 0.0 {
+            return;
+        }
+        let pal = crate::theme::palette();
+        let stroke = 18.0;
+        let (cx, cy) = (width as f64 / 2.0, height as f64 / 2.0);
+        let r = (width.min(height) as f64) / 2.0 - stroke / 2.0 - 8.0;
+        let (a0, a1) = (-PI / 2.0, -PI / 2.0 + fr * 2.0 * PI);
+        let a = pal.accent;
+        arc(cr, (a.0 as f64, a.1 as f64, a.2 as f64), if pal.dark { 0.55 } else { 0.35 }, stroke, (cx, cy, r), a0, a1, fr);
+    })
 }
 
 /// Loudness bars, newest on the right.
@@ -185,6 +198,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     hero.add_css_class("hero");
     let fraction = Rc::new(Cell::new(0.0));
     let ring_da = ring(fraction.clone());
+    let ring_glow = ring_glow(&ring_da, fraction.clone());
     let inside = vbox(2);
     inside.set_halign(gtk::Align::Center);
     inside.set_valign(gtk::Align::Center);
@@ -193,7 +207,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     inside.append(&time);
     inside.append(&status);
     let ov = gtk::Overlay::new();
-    ov.set_child(Some(&ring_da));
+    ov.set_child(Some(&ring_glow));
     ov.add_overlay(&inside);
     ov.set_halign(gtk::Align::Center);
     hero.append(&ov);
