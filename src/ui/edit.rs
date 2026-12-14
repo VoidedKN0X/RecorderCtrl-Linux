@@ -93,7 +93,7 @@ fn set(start: &Cell<i64>, end: &Cell<i64>, which: u8, ms: i64, dur: i64) {
 
 pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
     let tv = adw::ToolbarView::new();
-    tv.add_top_bar(&adw::HeaderBar::new());
+    tv.add_top_bar(&BackBar::new(t("Trim or cut"), None).hb);
     let page = adw::NavigationPage::builder().title(t("Trim or cut")).tag("edit").child(&tv).build();
     let Some(r) = recordings::get(id) else {
         tv.set_content(Some(&message_view("recorderctrl-graphic-eq-symbolic", t("This recording isn't there any more"), None, None)));

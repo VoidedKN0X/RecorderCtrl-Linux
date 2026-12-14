@@ -166,13 +166,13 @@ fn save_file(win: &Window, name: &str, text: String) {
 
 pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
     let tv = adw::ToolbarView::new();
-    let header = adw::HeaderBar::new();
-    tv.add_top_bar(&header);
+    let title = recordings::get(id).map(|r| r.name).unwrap_or_else(|| t("Transcript").to_string());
+    let header = BackBar::new(&title, None);
+    tv.add_top_bar(&header.hb);
     let content = vbox(0);
     tv.set_content(Some(&content));
-    let title = recordings::get(id).map(|r| r.name).unwrap_or_else(|| t("Transcript").to_string());
     let page = adw::NavigationPage::builder().title(&title).tag("transcript").child(&tv).build();
-    let export = gtk::Button::builder().icon_name("document-send-symbolic").tooltip_text(t("Export")).visible(false).build();
+    let export = gtk::Button::builder().icon_name("document-send-symbolic").tooltip_text(t("Export")).css_classes(["square-button"]).valign(gtk::Align::Center).visible(false).build();
     header.pack_end(&export);
     let current: Rc<RefCell<Option<Transcript>>> = Rc::new(RefCell::new(None));
     {

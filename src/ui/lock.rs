@@ -269,7 +269,7 @@ fn forgot(win: &Window) {
             crate::data::settings::reset();
             let s = crate::data::settings::load();
             crate::theme::apply(&s.theme);
-            crate::theme::set_options(s.system_accent, s.reduce_transparency);
+            crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);
             crate::stt::auto::apply();
             lock::unlocked();
             crate::events::emit(crate::events::Event::Settings);
@@ -365,7 +365,9 @@ fn flow_page(win: &Window, title: &str, intro: String, verify_current: bool, ver
     pad_cell.replace(Some(p.clone()));
     let page = adw::NavigationPage::builder().title(title).child(&{
         let tv = adw::ToolbarView::new();
-        tv.add_top_bar(&adw::HeaderBar::new());
+        // Android's PIN pad has no top bar (the system back leaves it); Phosh has no back gesture, so a
+        // back button without a title (the pad shows it).
+        tv.add_top_bar(&crate::ui::widgets::BackBar::new("", None).hb);
         tv.set_content(Some(&scrolled(&p.root)));
         tv
     }).build();

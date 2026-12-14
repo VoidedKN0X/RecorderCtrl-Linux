@@ -18,11 +18,21 @@ use gtk::{gio, glib};
 
 pub const APP_ID: &str = "com.vknxworks.RecorderCtrl";
 
+/// RECORDERCTRL_TEST=1: a separate instance for checks on a device, with its own application id,
+/// keyring item and media player name, so it never talks to a running RecorderCtrl or its data.
+pub fn test_mode() -> bool {
+    std::env::var("RECORDERCTRL_TEST").as_deref() == Ok("1")
+}
+
+pub fn app_id() -> &'static str {
+    if test_mode() { "com.vknxworks.RecorderCtrl.Test" } else { APP_ID }
+}
+
 fn main() -> glib::ExitCode {
     let _ = rt::rt();
     let _ = gst::init();
     gio::resources_register_include!("recorderctrl.gresource").expect("bundled resources");
-    let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
+    let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
         app::set(app);
         events::init();
@@ -30,8 +40,7 @@ fn main() -> glib::ExitCode {
             gtk::IconTheme::for_display(&display).add_resource_path("/com/vknxworks/RecorderCtrl/icons");
         }
         let s = data::settings::load();
-        theme::init("/com/vknxworks/RecorderCtrl", &s.theme);
-        theme::set_options(s.system_accent, s.reduce_transparency);
+        theme::init("/com/vknxworks/RecorderCtrl", &s.theme, s.wallpaper_colour, s.reduce_transparency);
         install_actions(app);
         data::paths::clean_share_dir();
         // The recordings, transcripts and model are read on a worker thread.

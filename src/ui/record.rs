@@ -91,14 +91,16 @@ pub fn source_detail(s: Source) -> &'static str {
 /// The glowing ring (CtrlHeroRing), lit for [fraction] of a turn.
 fn ring(fraction: Rc<Cell<f64>>) -> gtk::DrawingArea {
     let da = gtk::DrawingArea::builder().content_width(236).content_height(236).halign(gtk::Align::Center).css_classes(["ring"]).build();
-    da.set_draw_func(move |w, cr, width, height| {
-        let accent = w.color();
-        let dark = adw::StyleManager::default().is_dark();
+    da.set_draw_func(move |_, cr, width, height| {
+        // PulseColors.Glow (the mint, or the wallpaper's colour) on CtrlHeroRing's track.
+        let pal = crate::theme::palette();
+        let accent = pal.accent;
+        let dark = pal.dark;
         let stroke = 18.0;
         let (cx, cy) = (width as f64 / 2.0, height as f64 / 2.0);
         let r = (width.min(height) as f64) / 2.0 - stroke / 2.0 - 8.0;
-        let (tr, tg, tb) = if dark { (0x16 as f64 / 255.0, 0x17 as f64 / 255.0, 0x1B as f64 / 255.0) } else { (0xE6 as f64 / 255.0, 0xE8 as f64 / 255.0, 0xEC as f64 / 255.0) };
-        cr.set_source_rgb(tr, tg, tb);
+        let track = pal.ring_track;
+        cr.set_source_rgb(track.0 as f64, track.1 as f64, track.2 as f64);
         cr.set_line_width(stroke);
         cr.arc(cx, cy, r, 0.0, 2.0 * PI);
         let _ = cr.stroke();
@@ -107,11 +109,12 @@ fn ring(fraction: Rc<Cell<f64>>) -> gtk::DrawingArea {
             return;
         }
         let (a0, a1) = (-PI / 2.0, -PI / 2.0 + fr * 2.0 * PI);
-        let (ar, ag, ab) = (accent.red() as f64, accent.green() as f64, accent.blue() as f64);
+        let (ar, ag, ab) = (accent.0 as f64, accent.1 as f64, accent.2 as f64);
         cr.set_line_cap(gtk::cairo::LineCap::Round);
-        // The glow: the same arc, wider and faint.
-        for (width_add, alpha) in [(14.0, if dark { 0.10 } else { 0.07 }), (8.0, if dark { 0.16 } else { 0.10 })] {
-            cr.set_source_rgba(ar, ag, ab, alpha);
+        // The glow: wide, faint strokes under the ring, in place of Compose's 14dp blur (0.55 dark, 0.35 light).
+        let glow = if dark { 0.55 } else { 0.35 };
+        for (width_add, alpha) in [(26.0, 0.10), (16.0, 0.16), (8.0, 0.24)] {
+            cr.set_source_rgba(ar, ag, ab, glow * alpha);
             cr.set_line_width(stroke + width_add);
             cr.arc(cx, cy, r, a0, a1);
             let _ = cr.stroke();
@@ -186,7 +189,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     inside.set_halign(gtk::Align::Center);
     inside.set_valign(gtk::Align::Center);
     let time = gtk::Label::builder().css_classes(["hero-number"]).build();
-    let status = gtk::Label::builder().css_classes(["ctrl-label"]).build();
+    let status = gtk::Label::builder().css_classes(["hero-status"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(16).build();
     inside.append(&time);
     inside.append(&status);
     let ov = gtk::Overlay::new();
@@ -195,11 +198,11 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     ov.set_halign(gtk::Align::Center);
     hero.append(&ov);
     let line = gtk::Label::builder().css_classes(["hero-line"]).wrap(true).justify(gtk::Justification::Center).build();
-    let sub = gtk::Label::builder().css_classes(["dim-label", "mono"]).build();
+    let sub = gtk::Label::builder().css_classes(["hero-sub"]).build();
     hero.append(&line);
     hero.append(&sub);
     let levels = levels_view();
-    levels.set_margin_top(8);
+    levels.set_margin_top(12);
     hero.append(&levels);
     root.append(&hero);
 
@@ -216,6 +219,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
         buttons.append(b);
     }
     let bookmark = wide_button("bookmark-new-symbolic", t("Add bookmark"), false, recorder::bookmark);
+    bookmark.set_margin_top(2);
     root.append(&bookmark);
     let hint = note(t("Recording keeps going with the screen off or in another app; the notification has Pause and Stop."));
     root.append(&hint);
@@ -236,6 +240,15 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
         });
     }
 
+    {
+        // The ring is drawn in the palette's colours: draw it again when they change.
+        let weak = ring_da.downgrade();
+        crate::theme::on_change(move || {
+            if let Some(r) = weak.upgrade() {
+                r.queue_draw();
+            }
+        });
+    }
     let low_space = Rc::new(Cell::new(false));
     let refresh: Rc<dyn Fn()> = {
         let (warnings, time, status, line, sub, ring_da, fraction, levels) = (warnings.clone(), time.clone(), status.clone(), line.clone(), sub.clone(), ring_da.clone(), fraction.clone(), levels.clone());
@@ -259,7 +272,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
                 Status::Paused => t("Paused"),
                 Status::Saving => t("Saving"),
                 Status::Idle => t("Ready"),
-            }.to_uppercase());
+            });
             fraction.set((elapsed % 60_000) as f64 / 60_000.0);
             ring_da.queue_draw();
             if show_quality {

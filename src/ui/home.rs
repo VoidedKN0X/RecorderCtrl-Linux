@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! The tabs on the floating glass tab bar (AppRoot.kt): Record and Recordings. The profile
+//! The tabs on the floating pill tab bar (AppRoot.kt, CtrlBottomBar): Record and Recordings. The profile
 //! picture at the top right of every tab opens You (Settings and About).
 
 use std::rc::Rc;
@@ -52,10 +52,56 @@ pub fn tab_title(title: &str, label: Option<&str>) -> gtk::Box {
     b
 }
 
+/// The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, centred, in the see-through
+/// bar tone with a thin edge and a soft shadow. The selected tab is a soft pill of a deeper accent tone
+/// with its icon and name; the others show just their icon.
+fn floating_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'static str)]) -> gtk::Box {
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+    bar.add_css_class("ctrl-tabbar");
+    bar.set_halign(gtk::Align::Center);
+    bar.set_valign(gtk::Align::End);
+    let mut parts: Vec<(&'static str, gtk::Button, gtk::Label)> = vec![];
+    for (name, title, icon_name) in tabs {
+        let img = gtk::Image::from_icon_name(icon_name);
+        img.set_pixel_size(20);
+        let label = gtk::Label::builder().label(*title).css_classes(["ctrl-tab-label"]).build();
+        let inner = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        inner.set_halign(gtk::Align::Center);
+        inner.append(&img);
+        inner.append(&label);
+        let b = gtk::Button::builder().child(&inner).css_classes(["ctrl-tab"]).tooltip_text(*title).build();
+        b.update_property(&[gtk::accessible::Property::Label(title)]);
+        let (st, n) = (stack.clone(), *name);
+        b.connect_clicked(move |_| {
+            if st.visible_child_name().as_deref() != Some(n) {
+                crate::app::haptic("button-pressed");
+            }
+            st.set_visible_child_name(n);
+        });
+        bar.append(&b);
+        parts.push((name, b, label));
+    }
+    let update = move |st: &adw::ViewStack| {
+        let cur = st.visible_child_name();
+        for (name, b, label) in &parts {
+            let sel = cur.as_deref() == Some(*name);
+            if sel {
+                b.add_css_class("selected");
+            } else {
+                b.remove_css_class("selected");
+            }
+            label.set_visible(sel);
+            b.set_has_tooltip(!sel);
+        }
+    };
+    update(stack);
+    stack.connect_visible_child_name_notify(update);
+    bar
+}
+
 pub fn page(win: &Window) -> adw::NavigationPage {
     let stack = adw::ViewStack::new();
     let tabs = [("record", t("Record"), "audio-input-microphone-symbolic"), ("recordings", t("Recordings"), "recorderctrl-graphic-eq-symbolic")];
-    let mut headers = vec![];
     for (name, title, icon) in tabs {
         let content: gtk::Widget = match name {
             "record" => crate::ui::record::view(win),
@@ -66,27 +112,11 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         tv.add_top_bar(&header);
         tv.set_content(Some(&content));
         stack.add_titled_with_icon(&tv, Some(name), title, icon);
-        headers.push(header);
     }
-    let switcher = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Narrow).build();
-    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    bar.add_css_class("ctrl-tabbar");
-    bar.set_halign(gtk::Align::Center);
-    bar.set_valign(gtk::Align::End);
-    bar.append(&switcher);
+    let bar = floating_bar(&stack, &tabs);
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&stack));
     overlay.add_overlay(&bar);
-    // Tablets and landscape: the tabs move to the header.
-    let wide = adw::Breakpoint::new(adw::BreakpointCondition::new_length(adw::BreakpointConditionLengthType::MinWidth, 700.0, adw::LengthUnit::Sp));
-    wide.add_setter(&bar, "visible", Some(&false.to_value()));
-    for h in &headers {
-        let top = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).visible(false).build();
-        h.set_title_widget(Some(&top));
-        h.set_show_title(true);
-        wide.add_setter(&top, "visible", Some(&true.to_value()));
-    }
-    win.widget().add_breakpoint(wide);
     {
         let s = stack.clone();
         win.set_select_tab(Rc::new(move |name: &str| s.set_visible_child_name(name)));

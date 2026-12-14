@@ -25,6 +25,7 @@
 "At least {n} digits, different from your phone's PIN. If you forget it, you can reset the app lock and RecorderCtrl's own settings.": "Mindestens {n} Ziffern, anders als die PIN deines Smartphones. Wenn du sie vergisst, kannst du die App-Sperre und die eigenen Einstellungen von RecorderCtrl zurücksetzen.",
 "At least {n} digits, separate from your phone's PIN": "Mindestens {n} Ziffern, getrennt von der PIN deines Smartphones",
 "Automatic": "Automatisch",
+"Back": "Zurück",
 "Base": "Base",
 "Bluetooth": "Bluetooth",
 "Bookmarks": "Lesezeichen",

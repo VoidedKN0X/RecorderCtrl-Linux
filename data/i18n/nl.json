@@ -25,6 +25,7 @@
 "At least {n} digits, different from your phone's PIN. If you forget it, you can reset the app lock and RecorderCtrl's own settings.": "Minstens {n} cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, kun je de app-vergrendeling en de eigen instellingen van RecorderCtrl resetten.",
 "At least {n} digits, separate from your phone's PIN": "Minstens {n} cijfers, los van de pincode van je telefoon",
 "Automatic": "Automatisch",
+"Back": "Terug",
 "Base": "Base",
 "Bluetooth": "Bluetooth",
 "Bookmarks": "Bladwijzers",

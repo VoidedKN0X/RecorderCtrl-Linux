@@ -19,7 +19,7 @@ static KEY: Mutex<Option<[u8; 32]>> = Mutex::new(None);
 static GETTING: Mutex<()> = Mutex::new(());
 
 fn attrs() -> HashMap<&'static str, String> {
-    HashMap::from([("application", crate::APP_ID.to_string()), ("kind", "data-key".to_string())])
+    HashMap::from([("application", crate::app_id().to_string()), ("kind", "data-key".to_string())])
 }
 
 enum Found {

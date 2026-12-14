@@ -49,8 +49,10 @@ pub fn clear(b: &gtk::Box) {
 pub fn group(title: Option<&str>, footer: Option<&str>) -> adw::PreferencesGroup {
     let g = adw::PreferencesGroup::new();
     if let Some(t) = title {
-        g.set_title(&glib::markup_escape_text(t));
+        // SectionLabel: mono, upper case, in the muted tone.
+        g.set_title(&glib::markup_escape_text(&t.to_uppercase()));
     }
+    g.add_css_class("ctrl-group");
     if let Some(f) = footer {
         let l = label(f, &["dim-label", "caption"]);
         l.set_margin_top(8);
@@ -61,9 +63,17 @@ pub fn group(title: Option<&str>, footer: Option<&str>) -> adw::PreferencesGroup
     g
 }
 
+/// A row's icon in its small rounded tile (GroupRow: 36, 12 corners, PulseColors.Tile).
+pub fn row_tile(name: &str) -> gtk::Image {
+    let i = gtk::Image::from_icon_name(name);
+    i.add_css_class("row-tile");
+    i.set_valign(gtk::Align::Center);
+    i
+}
+
 fn row_icon(row: &adw::ActionRow, name: Option<&str>, class: Option<&str>) {
     if let Some(n) = name {
-        let i = gtk::Image::from_icon_name(n);
+        let i = row_tile(n);
         if let Some(c) = class {
             i.add_css_class(c);
         }
@@ -121,14 +131,67 @@ pub fn switch_row(title: &str, subtitle: Option<&str>, icon_name: Option<&str>, 
         r.set_subtitle_lines(0);
     }
     if let Some(n) = icon_name {
-        r.add_prefix(&gtk::Image::from_icon_name(n));
+        r.add_prefix(&row_tile(n));
     }
     r.connect_active_notify(move |r| {
         if r.widget_name() != "quiet" {
+            // A light tick when flipped, like the system switches (islandToggle).
+            crate::app::haptic(if r.is_active() { "button-pressed" } else { "button-released" });
             on(r.is_active());
         }
     });
     r
+}
+
+/// A sub screen's top bar (ScreenTopBar): a 44 square back button with a thin edge, then the title
+/// on the left, and actions on the right (pack_end).
+#[derive(Clone)]
+pub struct BackBar {
+    pub hb: adw::HeaderBar,
+    title: gtk::Label,
+}
+
+impl BackBar {
+    /// [on_back]: None goes back a page (navigation.pop).
+    pub fn new(title: &str, on_back: Option<Box<dyn Fn()>>) -> BackBar {
+        let hb = adw::HeaderBar::builder().show_back_button(false).show_start_title_buttons(false).show_end_title_buttons(false).css_classes(["ctrl-backbar"]).build();
+        hb.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+        let back = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
+        back.update_property(&[gtk::accessible::Property::Label(t("Back"))]);
+        match on_back {
+            Some(f) => {
+                back.connect_clicked(move |_| f());
+            }
+            None => back.set_action_name(Some("navigation.pop")),
+        }
+        hb.pack_start(&back);
+        let tl = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["back-title"]).build();
+        hb.pack_start(&tl);
+        let me = BackBar { hb, title: tl };
+        me.set_title(title);
+        me
+    }
+
+    /// The You page's bar: a close button and a centred mono label (PROFILE).
+    pub fn closing(label: &str) -> adw::HeaderBar {
+        let hb = adw::HeaderBar::builder().show_back_button(false).show_start_title_buttons(false).show_end_title_buttons(false).css_classes(["ctrl-backbar"]).build();
+        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).action_name("navigation.pop").build();
+        close.update_property(&[gtk::accessible::Property::Label(t("Back"))]);
+        hb.pack_start(&close);
+        hb.set_title_widget(Some(&ctrl_label(label)));
+        // As wide as the close button, so the label sits in the middle.
+        hb.pack_end(&gtk::Box::builder().width_request(44).build());
+        hb
+    }
+
+    pub fn set_title(&self, text: &str) {
+        self.title.set_label(text);
+        self.title.set_visible(!text.is_empty());
+    }
+
+    pub fn pack_end(&self, w: &impl IsA<gtk::Widget>) {
+        self.hb.pack_end(w);
+    }
 }
 
 pub fn flat(text: &str, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
@@ -266,7 +329,7 @@ pub fn action_sheet(parent: &impl IsA<gtk::Widget>, title: &str, subtitle: Optio
     d.set_child(Some(&tv));
     for a in actions {
         let r = adw::ActionRow::builder().title(glib::markup_escape_text(&a.label)).activatable(true).build();
-        let i = gtk::Image::from_icon_name(a.icon);
+        let i = row_tile(a.icon);
         if a.destructive {
             r.add_css_class("error");
             i.add_css_class("error");
@@ -369,11 +432,11 @@ pub fn set_wide_button(b: &gtk::Button, icon_name: &str, text: &str) {
     }
 }
 
-/// A warning card (WarningCard): an icon and a sentence.
+/// A warning card (WarningCard): an icon in the error colour and a sentence, on a card.
 pub fn warning_card(icon_name: &str, text: &str) -> gtk::Box {
-    let b = hbox(12);
+    let b = hbox(14);
     b.add_css_class("warning-card");
-    b.append(&icon(icon_name, 20, &["warning-icon"]));
+    b.append(&icon(icon_name, 22, &["warning-icon"]));
     let l = label(text, &[]);
     l.set_hexpand(true);
     b.append(&l);

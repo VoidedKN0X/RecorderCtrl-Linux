@@ -15,6 +15,8 @@ use crate::i18n::t;
 
 const PATH: &str = "/org/mpris/MediaPlayer2";
 const NAME: &str = "org.mpris.MediaPlayer2.recorderctrl";
+/// The test instance's name (RECORDERCTRL_TEST=1).
+const TEST_NAME: &str = "org.mpris.MediaPlayer2.recorderctrl.test";
 
 const XML: &str = r#"<node>
  <interface name="org.mpris.MediaPlayer2">
@@ -179,7 +181,7 @@ pub fn start() {
     if BUS.with(|b| b.borrow().owner.is_some()) {
         return;
     }
-    let id = gio::bus_own_name(gio::BusType::Session, NAME, gio::BusNameOwnerFlags::NONE, |conn, _| register(&conn), |_, _| update(&player::state()), |_, _| {});
+    let id = gio::bus_own_name(gio::BusType::Session, if crate::test_mode() { TEST_NAME } else { NAME }, gio::BusNameOwnerFlags::NONE, |conn, _| register(&conn), |_, _| update(&player::state()), |_, _| {});
     BUS.with(|b| b.borrow_mut().owner = Some(id));
 }
 

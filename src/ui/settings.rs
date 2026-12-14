@@ -21,7 +21,7 @@ use crate::util::{language_name, language_options, size_text};
 
 pub fn sub_page(title: &str, tag: &str, child: &impl IsA<gtk::Widget>) -> adw::NavigationPage {
     let tv = adw::ToolbarView::new();
-    tv.add_top_bar(&adw::HeaderBar::new());
+    tv.add_top_bar(&BackBar::new(title, None).hb);
     tv.set_content(Some(child));
     adw::NavigationPage::builder().title(title).tag(tag).child(&tv).build()
 }
@@ -124,13 +124,13 @@ fn build(win: &Window, col: &gtk::Box) {
         set(|s| s.theme = c.clone());
         crate::theme::apply(&c);
     }));
-    g.add(&switch_row(t("Colour from wallpaper"), Some(t("Use your wallpaper's colour as the accent instead of this app's own")), Some("preferences-color-symbolic"), s.system_accent, |on| {
-        let s = settings::update(|s| s.system_accent = on);
-        crate::theme::set_options(s.system_accent, s.reduce_transparency);
+    g.add(&switch_row(t("Colour from wallpaper"), Some(t("Use your wallpaper's colour as the accent instead of this app's own")), Some("preferences-color-symbolic"), s.wallpaper_colour, |on| {
+        let s = settings::update(|s| s.wallpaper_colour = on);
+        crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);
     }));
     g.add(&switch_row(t("Reduce transparency"), Some(t("Solid panels instead of glass, nothing blurred")), Some("view-restore-symbolic"), s.reduce_transparency, |on| {
         let s = settings::update(|s| s.reduce_transparency = on);
-        crate::theme::set_options(s.system_accent, s.reduce_transparency);
+        crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);
     }));
     col.append(&g);
 

@@ -55,10 +55,13 @@ Part of the Ctrl series by VKNXWorks.
   1 hour away, or only when the app restarts. "Forgot PIN?" resets RecorderCtrl and deletes the recordings
   kept in it. A running recording keeps going while the app is locked
 - **English, Dutch, French and German**, following the phone's language
-- **Ctrl look**, shared by every Ctrl app: dark (true black) and light, following Phosh's dark-style
-  setting or chosen (System, Light, Dark, Black), RecorderCtrl's green accent or the phone's own accent
-  colour ("Colour from wallpaper"), Reduce transparency, the floating tab bar, and the tabs moving to the
-  header on wide screens
+- **Ctrl Tonal look**, as in RecorderCtrl 0.13 for Android: every screen built from deep tones of one
+  colour family (soft light ones in light mode), worked out from the phone's accent colour ("Colour from
+  wallpaper", on by default) or RecorderCtrl's own mint; settings lists as solid rounded blocks with icons
+  in small tiles, accent switches with a white knob and a light tick, the recording time inside the
+  glowing Pulse ring, and the floating pill tab bar (see-through, or solid with Reduce transparency).
+  Dark and light follow Phosh's dark-style setting or your choice (System, Light, Dark, Black: Black
+  keeps a true-black background). System fonts only; the app icon is the Android one
 - A hidden easter egg
 
 ## Install
@@ -103,7 +106,9 @@ python3 -I scripts/i18n.py table . <android-res> # the translation tables from t
 whisper.cpp 1.9.5 (commit `d1be6fde`) is in `whisper.cpp/`, trimmed to what the CPU build needs, and is
 built into the binary by `build.rs` for ARMv8.2-A with half-precision maths and dot product.
 
-For checking on a device: `RECORDERCTRL_TEST_SOURCE=sine` records a test tone instead of the microphone,
+For checking on a device: `RECORDERCTRL_TEST=1` runs a separate test instance (its own application id,
+keyring item and media player name, so it never reaches a running RecorderCtrl; use it with
+`RECORDERCTRL_DATA` pointing at a temporary folder), `RECORDERCTRL_TEST_SOURCE=sine` records a test tone instead of the microphone,
 `RECORDERCTRL_TAB=recordings`, `RECORDERCTRL_PAGE=you|settings|transcript:N|edit:N`, and
 `RECORDERCTRL_STEPS=rec-start@1,rec-pause@3,…` runs actions at those seconds.
 
@@ -124,4 +129,8 @@ background while the setting is on (and starts at login for it). **Pausing for i
 apps**: only calls in the Calls app (phone and SIP) and ModemManager can be seen. **Apps asking Android for
 a voice recording** map to `recorderctrl --record-for FILE`. **The Android app's microphone processing
 modes** map to PipeWire's echo-cancel source and a filter, as above. **Per-app language** is an Android
-setting; RecorderCtrl follows the phone's language.
+setting; RecorderCtrl follows the phone's language. **The blur under the floating tab bar**: GTK has no
+backdrop blur, so the bar is see-through without blurring what scrolls under it (Reduce transparency
+makes it solid, as on Android). **The app icon** is the Android one on its coral tile; Phosh has no themed
+(monochrome) icons. **"Colour from wallpaper"** uses the accent colour chosen in the phone's settings
+(libadwaita's), the closest thing Phosh has to Android's wallpaper colours.
