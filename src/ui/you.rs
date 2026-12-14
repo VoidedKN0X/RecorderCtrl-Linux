@@ -86,7 +86,9 @@ fn notices(win: &Window) {
     body.set_margin_end(16);
     body.set_margin_bottom(16);
     body.append(&label("whisper.cpp 1.9.5 · ggml · MIT License", &["mono-strong"]));
-    body.append(&label(WHISPER_LICENCE, &["mono", "dim-label"]));
+    // The licence's hard line breaks would wrap twice on a phone: one line per paragraph.
+    let text = WHISPER_LICENCE.trim().split("\n\n").map(|p| p.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n\n");
+    body.append(&label(&text, &["mono", "dim-label"]));
     sheet(win.widget(), t("Open-source parts"), &body);
 }
 

@@ -310,7 +310,7 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
         let actions = hbox(8);
         {
             let (w, r2) = (win.clone(), r.clone());
-            actions.append(&square_button("emblem-shared-symbolic", t("Share"), move || share(&w, &r2)));
+            actions.append(&square_button("folder-publicshare-symbolic", t("Share"), move || share(&w, &r2)));
         }
         {
             let (w, r2) = (win.clone(), r.clone());
