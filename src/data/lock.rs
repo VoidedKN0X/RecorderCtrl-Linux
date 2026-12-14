@@ -241,7 +241,7 @@ pub async fn unlock_with_pin(pin: String) -> PinResult {
     let fails = st.failed;
     save_state(&st);
     let t0 = std::time::Instant::now();
-    let dbg = std::env::var_os("RECORDERCTRL_DEBUG").is_some();
+    let dbg = crate::hook!("RECORDERCTRL_DEBUG").ok().is_some();
     let Some(file) = kr_get("vault").await.and_then(|b| serde_json::from_slice::<VaultFile>(&b).ok()) else { return PinResult::Wrong };
     if dbg {
         eprintln!("vault read in {:?}", t0.elapsed());
@@ -421,11 +421,10 @@ pub async fn verify_fingerprint() -> bool {
     let (tx, rx) = async_channel::bounded::<bool>(1);
     #[allow(deprecated)]
     let sub = conn.signal_subscribe(Some("net.reactivated.Fprint"), Some(iface), Some("VerifyStatus"), Some(&path), None, gio::DBusSignalFlags::NONE, move |_, _, _, _, _, params| {
-        if let Some((result, done)) = params.get::<(String, bool)>() {
-            if done || result == "verify-match" {
+        if let Some((result, done)) = params.get::<(String, bool)>()
+            && (done || result == "verify-match") {
                 let _ = tx.try_send(result == "verify-match");
             }
-        }
     });
     let started = conn.call_future(Some("net.reactivated.Fprint"), &path, iface, "VerifyStart", Some(&("any",).into()), None, gio::DBusCallFlags::NONE, 5000).await.is_ok();
     let ok = if started {

@@ -158,11 +158,10 @@ fn edit_packets(src: &Path, dst: &Path, demux: &str, mux: &str, mode: Mode, star
                     Mode::Cut => pts - (e_ns - s_ns),
                 };
                 // Timestamps must keep going up.
-                if let Some(l) = last {
-                    if out_ns <= l {
+                if let Some(l) = last
+                    && out_ns <= l {
                         out_ns = l + 1;
                     }
-                }
                 last = Some(out_ns);
                 let mut b = buf.copy();
                 {

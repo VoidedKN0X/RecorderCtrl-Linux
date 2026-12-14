@@ -14,7 +14,7 @@ fn ensure(p: PathBuf) -> PathBuf {
 
 /// Private app storage. RECORDERCTRL_DATA points it elsewhere (tests and checks on a device).
 pub fn files_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("RECORDERCTRL_DATA") {
+    if let Ok(d) = crate::hook!("RECORDERCTRL_DATA") {
         return ensure(PathBuf::from(d));
     }
     ensure(gtk::glib::user_data_dir().join("recorderctrl"))
@@ -31,7 +31,7 @@ pub fn models_dir() -> PathBuf {
 }
 
 pub fn config_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("RECORDERCTRL_DATA") {
+    if let Ok(d) = crate::hook!("RECORDERCTRL_DATA") {
         return ensure(PathBuf::from(d).join("config"));
     }
     ensure(gtk::glib::user_config_dir().join("recorderctrl"))

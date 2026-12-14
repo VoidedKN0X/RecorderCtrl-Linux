@@ -27,7 +27,7 @@ pub fn skip(id: i64) {
 
 /// Whether the test instance is running (RECORDERCTRL_DATA): it never starts at login.
 fn test_mode() -> bool {
-    std::env::var_os("RECORDERCTRL_DATA").is_some()
+    crate::hook!("RECORDERCTRL_DATA").ok().is_some()
 }
 
 /// The login entry that starts RecorderCtrl in the background (no window).
@@ -41,7 +41,7 @@ fn set_autostart(on: bool) {
         let _ = std::fs::remove_file(file);
         return;
     }
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "recorderctrl".into());
+    let exe = crate::exe_path();
     let _ = std::fs::create_dir_all(&dir);
     let _ = std::fs::write(
         file,
@@ -51,9 +51,13 @@ fn set_autostart(on: bool) {
 
 /// The setting changed (or the app started): keep running for it, or not.
 pub fn apply() {
-    let on = settings::load().auto_transcribe && whisper::supported();
-    set_autostart(on);
-    crate::app::hold("auto", on);
+    let s = settings::load();
+    let on = s.auto_transcribe && whisper::supported();
+    // "Run in the background" off: no login entry and nothing kept running once the window closes;
+    // it then only transcribes while RecorderCtrl is open.
+    let bg = on && s.run_in_background;
+    set_autostart(bg);
+    crate::app::hold("auto", bg);
     if on && !WATCHING.with(|w| w.replace(true)) {
         watch();
     }
@@ -109,11 +113,10 @@ pub fn kick() {
         crate::rt::spawn(
             move || list.into_iter().find(|r| !skipped.contains(&r.id) && !transcripts::has_any(&r.file)),
             move |next| {
-                if let Some(r) = next {
-                    if transcribe::job().is_none() && CHARGING.with(|c| c.get()) {
+                if let Some(r) = next
+                    && transcribe::job().is_none() && CHARGING.with(|c| c.get()) {
                         transcribe::start(&r, &lang, true);
                     }
-                }
             },
         );
     });

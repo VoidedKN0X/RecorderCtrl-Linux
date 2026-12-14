@@ -82,13 +82,11 @@ fn update_sleep() {
         let r = conn
             .call_with_unix_fd_list_future(Some("org.freedesktop.login1"), "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit", Some(&args), None, gio::DBusCallFlags::NONE, 5000, gio::UnixFDList::NONE)
             .await;
-        if let Ok((_, Some(list))) = r {
-            if let Ok(fd) = list.get(0) {
-                if SLEEP_WANTED.with(|w| w.get()) {
+        if let Ok((_, Some(list))) = r
+            && let Ok(fd) = list.get(0)
+                && SLEEP_WANTED.with(|w| w.get()) {
                     SLEEP_FD.with(|f| f.replace(Some(fd)));
                 }
-            }
-        }
     });
 }
 
@@ -102,11 +100,10 @@ pub fn inhibit(why: &'static str, flags: gtk::ApplicationInhibitFlags, on: bool,
             if cookie != 0 {
                 i.insert(why, cookie);
             }
-        } else if !on {
-            if let Some(c) = i.remove(why) {
+        } else if !on
+            && let Some(c) = i.remove(why) {
                 app.uninhibit(c);
             }
-        }
     });
 }
 

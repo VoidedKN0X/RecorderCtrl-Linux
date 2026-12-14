@@ -123,3 +123,7 @@ headerbar.ctrl-backbar .start > .square-button { margin-right: 14px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .back-title { font-size: 18px; font-weight: 600; }
 .back-sub { font-family: monospace; font-size: 12px; color: var(--ctrl-muted); }
+
+/* What scrolls under the floating bar is blurred on the page background (Haze's backgroundColor),
+   so a see-through page never shows through sharp (blurbar.rs). */
+.ctrl-blur-source { background-color: var(--window-bg-color); }

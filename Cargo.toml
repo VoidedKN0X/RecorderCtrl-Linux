@@ -29,6 +29,10 @@ oo7 = { version = "0.7", default-features = false, features = ["tokio", "native_
 glib-build-tools = "0.22"
 cc = "1"
 
+[features]
+# Test and debug hooks (screens, mocks, measuring): never in release builds.
+testhooks = []
+
 [profile.release]
 # Small without losing anything: optimise for size, whole-program LTO, no unwinding tables.
 # (whisper.cpp is C/C++ and always built with -O3: speech to text needs the speed.)

@@ -145,7 +145,7 @@ fn sources() -> Vec<gst::Device> {
     }
     let d: Vec<gst::Device> = m.devices().into_iter().collect();
     m.stop();
-    if std::env::var_os("RECORDERCTRL_DEBUG").is_some() {
+    if crate::hook!("RECORDERCTRL_DEBUG").ok().is_some() {
         for x in &d {
             eprintln!("source: {} {:?}", x.display_name(), x.properties().map(|p| p.to_string()));
         }
@@ -161,11 +161,10 @@ fn pick(mic: Mic, source: Source) -> MicPick {
     let make = |d: &gst::Device| d.create_element(None).ok();
     match mic {
         Mic::Auto => {
-            if source == Source::Voice {
-                if let Some(d) = find(&|p| { let n = prop(p, "node.name"); n.contains("echo-cancel") || n.contains("echo_cancel") }) {
+            if source == Source::Voice
+                && let Some(d) = find(&|p| { let n = prop(p, "node.name"); n.contains("echo-cancel") || n.contains("echo_cancel") }) {
                     return MicPick { element: make(&d), bluetooth: false, fallback: false, processed: true };
                 }
-            }
             if source == Source::Unprocessed {
                 // Straight from the hardware, past any filter PipeWire may put in between.
                 if let Some(d) = find(&|p| !is_virtual(p) && !is_bluetooth(p) && !is_wired(p)) {
@@ -191,7 +190,7 @@ fn pick(mic: Mic, source: Source) -> MicPick {
 
 fn default_source() -> Option<gst::Element> {
     // For tests and checks on a device: a test tone instead of the microphone.
-    if let Ok(w) = std::env::var("RECORDERCTRL_TEST_SOURCE") {
+    if let Ok(w) = crate::hook!("RECORDERCTRL_TEST_SOURCE") {
         let e = gst::ElementFactory::make("audiotestsrc").property("is-live", true).build().ok()?;
         e.set_property_from_str("wave", if w.is_empty() { "sine" } else { &w });
         return Some(e);
@@ -212,7 +211,7 @@ fn make(name: &str) -> Result<gst::Element, ()> {
 
 fn build(part: &std::path::Path, s: &settings::Settings, pick: MicPick) -> Result<gst::Pipeline, ()> {
     let pipeline = gst::Pipeline::new();
-    let test = std::env::var_os("RECORDERCTRL_TEST_SOURCE").is_some();
+    let test = crate::hook!("RECORDERCTRL_TEST_SOURCE").ok().is_some();
     let src = if test { default_source() } else { pick.element.or_else(default_source) }.ok_or(())?;
     src.set_property("name", "src");
     if src.has_property("client-name") {
@@ -221,12 +220,11 @@ fn build(part: &std::path::Path, s: &settings::Settings, pick: MicPick) -> Resul
     let channels = if s.stereo && !pick.bluetooth { 2 } else { 1 };
     let mut chain: Vec<gst::Element> = vec![src, make("audioconvert")?];
     // Voice: less rumble and wind (PipeWire's echo-cancel source does more, when the phone has it).
-    if (s.source == Source::Voice || pick.bluetooth) && !pick.processed {
-        if let Ok(hp) = gst::ElementFactory::make("audiocheblimit").property_from_str("mode", "high-pass").property("cutoff", 100f32).property("poles", 4i32).build() {
+    if (s.source == Source::Voice || pick.bluetooth) && !pick.processed
+        && let Ok(hp) = gst::ElementFactory::make("audiocheblimit").property_from_str("mode", "high-pass").property("cutoff", 100f32).property("poles", 4i32).build() {
             chain.push(hp);
             chain.push(make("audioconvert")?);
         }
-    }
     chain.push(make("audioresample")?);
     let caps = gst::Caps::builder("audio/x-raw").field("rate", 48_000i32).field("channels", channels).build();
     chain.push(gst::ElementFactory::make("capsfilter").property("caps", &caps).build().map_err(|_| ())?);
@@ -253,7 +251,7 @@ fn build(part: &std::path::Path, s: &settings::Settings, pick: MicPick) -> Resul
             let enc_name = crate::rec::media::aac_encoder().ok_or(())?;
             chain.push(make("audioconvert")?);
             let enc = make(enc_name)?;
-            enc.set_property("bitrate", bitrate as i32);
+            enc.set_property("bitrate", bitrate);
             chain.push(enc);
             if crate::rec::media::has("aacparse") {
                 chain.push(make("aacparse")?);
@@ -277,7 +275,7 @@ pub fn start() {
     let s = settings::load();
     let created_at = crate::data::paths::now_ms();
     let part = recordings::new_part_file(s.quality.ext(), created_at);
-    let pick = if std::env::var_os("RECORDERCTRL_TEST_SOURCE").is_some() { MicPick { element: None, bluetooth: false, fallback: false, processed: false } } else { pick(s.mic, s.source) };
+    let pick = if crate::hook!("RECORDERCTRL_TEST_SOURCE").ok().is_some() { MicPick { element: None, bluetooth: false, fallback: false, processed: false } } else { pick(s.mic, s.source) };
     let fallback = pick.fallback;
     let pipeline = match build(&part, &s, pick) {
         Ok(p) => p,
@@ -335,7 +333,7 @@ fn on_message(msg: &gst::Message) {
         }
         gst::MessageView::Eos(_) => end_pipeline(),
         gst::MessageView::Error(e) => {
-            if std::env::var_os("RECORDERCTRL_DEBUG").is_some() {
+            if crate::hook!("RECORDERCTRL_DEBUG").ok().is_some() {
                 eprintln!("recording error: {} {:?}", e.error(), e.debug());
             }
             // The microphone was taken away, storage full …: keep what was recorded up to then.
@@ -545,7 +543,7 @@ fn notify_state() {
     } else if paused {
         t("Recording paused")
     } else {
-        t("Recording")
+        t("Recording now")
     };
     let n = gio::Notification::new(title);
     // The time only while paused: a notification can't count along by itself.

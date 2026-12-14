@@ -5,8 +5,14 @@
  "Copying the model… {percent}%": "Het model kopiëren… {percent}%",
  "Dark": "Donker",
  "Follow system": "Systeem volgen",
+ "For Transcribe while charging: RecorderCtrl keeps running after you close it and starts when you log in. When off, it only transcribes while RecorderCtrl is open.": "Voor Transcriberen tijdens het opladen: RecorderCtrl blijft draaien nadat je het sluit en start wanneer je inlogt. Uit: het transcribeert alleen terwijl RecorderCtrl open is.",
  "Light": "Licht",
+ "Microphone": "Microfoon",
+ "Microphone mode": "Microfoonmodus",
  "Pure black": "Puur zwart",
+ "Recording": "Opname",
+ "Recording now": "Bezig met opnemen",
+ "Run in the background": "Op de achtergrond draaien",
  "The PIN can't be recovered. RecorderCtrl will delete all recordings kept in the app, reset its settings and turn the app lock off. Copies you saved to the Recordings folder are not deleted.": "De pincode kan niet hersteld worden. RecorderCtrl verwijdert alle opnames in de app, zet zijn instellingen terug en zet de app-vergrendeling uit. Kopieën die je in de map Recordings bewaarde, worden niet verwijderd.",
  "Theme": "Thema"
 }

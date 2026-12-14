@@ -41,16 +41,14 @@ fn any_call(objects: &glib::Variant, iface: &str, live: impl Fn(i64) -> bool) ->
 
 pub async fn in_call() -> bool {
     // GNOME Calls: 1 active, 2 held, 3 dialing, 4 alerting, 5 incoming, 6 waiting, 7 disconnected.
-    if let Some(o) = managed_objects(gio::BusType::Session, "org.gnome.Calls", "/org/gnome/Calls").await {
-        if any_call(&o, "org.gnome.Calls.Call", |s| (1..=6).contains(&s)) {
+    if let Some(o) = managed_objects(gio::BusType::Session, "org.gnome.Calls", "/org/gnome/Calls").await
+        && any_call(&o, "org.gnome.Calls.Call", |s| (1..=6).contains(&s)) {
             return true;
         }
-    }
     // ModemManager: 1 dialing, 2 ringing out, 3 ringing in, 4 active, 5 held, 6 waiting, 7 terminated.
-    if let Some(o) = managed_objects(gio::BusType::System, "org.freedesktop.ModemManager1", "/org/freedesktop/ModemManager1").await {
-        if any_call(&o, "org.freedesktop.ModemManager1.Call", |s| (1..=6).contains(&s)) {
+    if let Some(o) = managed_objects(gio::BusType::System, "org.freedesktop.ModemManager1", "/org/freedesktop/ModemManager1").await
+        && any_call(&o, "org.freedesktop.ModemManager1.Call", |s| (1..=6).contains(&s)) {
             return true;
         }
-    }
     false
 }

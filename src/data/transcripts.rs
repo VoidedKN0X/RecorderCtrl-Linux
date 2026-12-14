@@ -110,13 +110,11 @@ fn restore_aside() {
         let _g = FILE_LOCK.lock().unwrap();
         let base = dir.join(name.trim_end_matches(ASIDE));
         let recording = dir.join(base.file_name().unwrap().to_string_lossy().trim_end_matches(SUFFIX));
-        if !base.exists() && recording.is_file() {
-            if let Ok(bytes) = std::fs::read(e.path()) {
-                if keys::is_sealed(&bytes) && keys::get(false).and_then(|k| keys::open(&k, &bytes)).and_then(|p| decode(&p)).is_some() {
+        if !base.exists() && recording.is_file()
+            && let Ok(bytes) = std::fs::read(e.path())
+                && keys::is_sealed(&bytes) && keys::get(false).and_then(|k| keys::open(&k, &bytes)).and_then(|p| decode(&p)).is_some() {
                     let _ = std::fs::rename(e.path(), &base);
                 }
-            }
-        }
     }
 }
 
@@ -190,11 +188,10 @@ pub fn save(t: &Transcript) -> bool {
     let ok = (|| {
         let _g = FILE_LOCK.lock().unwrap();
         let base = file_for(&t.recording);
-        if let Ok(old) = std::fs::read(&base) {
-            if keys::is_sealed(&old) && keys::get(false).and_then(|k| keys::open(&k, &old)).is_none() && !move_aside(&base) {
+        if let Ok(old) = std::fs::read(&base)
+            && keys::is_sealed(&old) && keys::get(false).and_then(|k| keys::open(&k, &old)).is_none() && !move_aside(&base) {
                 return false;
             }
-        }
         let Ok(plain) = serde_json::to_vec(t) else { return false };
         let bytes = keys::get(true).and_then(|k| keys::seal(&k, &plain)).unwrap_or(plain);
         paths::write_atomic(&base, &bytes).is_ok()

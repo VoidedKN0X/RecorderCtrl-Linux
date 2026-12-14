@@ -280,8 +280,8 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
             warnings.set_visible(warnings.first_child().is_some());
             let elapsed = st.elapsed();
             time.set_label(&format_duration(elapsed, true));
-            status.set_label(&match st.status {
-                Status::Recording => t("Recording"),
+            status.set_label(match st.status {
+                Status::Recording => t("Recording now"),
                 Status::Paused if st.paused_for_call => t("Paused for a call"),
                 Status::Paused => t("Paused"),
                 Status::Saving => t("Saving"),
@@ -343,11 +343,10 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
                     r();
                     glib::ControlFlow::Continue
                 }));
-            } else if !want && have {
-                if let Some(id) = ticker.borrow_mut().take() {
+            } else if !want && have
+                && let Some(id) = ticker.borrow_mut().take() {
                     id.remove();
                 }
-            }
         })
     };
     let handle_result: Rc<dyn Fn()> = {

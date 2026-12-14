@@ -156,11 +156,10 @@ fn register(conn: &gio::DBusConnection) {
             })
             .property(|_, _, _, _, name| property(name))
             .set_property(|_, _, _, _, name, value| {
-                if name == "Rate" {
-                    if let Some(r) = value.get::<f64>() {
+                if name == "Rate"
+                    && let Some(r) = value.get::<f64>() {
                         glib::idle_add_local_once(move || player::set_speed(r.clamp(0.75, 2.0)));
                     }
-                }
                 true
             })
             .build();

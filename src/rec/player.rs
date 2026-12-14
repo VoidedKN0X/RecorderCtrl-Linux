@@ -100,11 +100,10 @@ fn load(r: &Recording) {
             gst::MessageView::AsyncDone(_) => {
                 // The length, and the speed (a seek needs a running pipeline).
                 let d = bin().and_then(|b| b.query_duration::<gst::ClockTime>()).map(|d| d.mseconds() as i64);
-                if let Some(d) = d {
-                    if d > 0 && state().duration_ms != d {
+                if let Some(d) = d
+                    && d > 0 && state().duration_ms != d {
                         set(|s| s.duration_ms = d);
                     }
-                }
             }
             _ => {}
         }
@@ -207,11 +206,10 @@ pub fn skip(delta: i64) {
 
 pub fn set_speed(speed: f64) {
     let s = state();
-    if let Some(b) = bin() {
-        if s.playing {
+    if let Some(b) = bin()
+        && s.playing {
             apply_rate(&b, speed, position_now().unwrap_or(s.position_ms));
         }
-    }
     set(|s| s.speed = speed);
 }
 

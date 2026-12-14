@@ -102,6 +102,9 @@ pub struct Settings {
     pub pause_on_call: bool,
     /// Transcribe recordings without a transcript by themselves while the phone charges.
     pub auto_transcribe: bool,
+    /// "Run in the background": RecorderCtrl stays running after its window closes and starts at
+    /// login (without a window) for "Transcribe while charging". Off: it only transcribes while open.
+    pub run_in_background: bool,
     /// System, Light, Dark or Black.
     pub theme: String,
     /// "Colour from wallpaper" (on by default since Ctrl Island): the tones come from the phone's
@@ -123,6 +126,7 @@ impl Default for Settings {
             mic: Mic::Auto,
             pause_on_call: true,
             auto_transcribe: false,
+            run_in_background: true,
             theme: "system".into(),
             wallpaper_colour: true,
             reduce_transparency: false,

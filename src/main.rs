@@ -2,6 +2,19 @@
 //! RecorderCtrl for Linux phones: a private, offline voice recorder with speech to text on the
 //! phone, on GTK4/libadwaita and GStreamer. It never goes online.
 
+/// A test or debug hook from the environment (`RECORDERCTRL_TAB`, …): only in builds with the
+/// `testhooks` feature (and unit tests); release builds don't read (or contain) them.
+#[macro_export]
+macro_rules! hook {
+    ($name:literal) => {{
+        #[cfg(any(test, feature = "testhooks"))]
+        let v = std::env::var($name);
+        #[cfg(not(any(test, feature = "testhooks")))]
+        let v: Result<String, std::env::VarError> = Err(std::env::VarError::NotPresent);
+        v
+    }};
+}
+
 mod app;
 mod data;
 mod events;
@@ -21,11 +34,28 @@ pub const APP_ID: &str = "com.vknxworks.RecorderCtrl";
 /// RECORDERCTRL_TEST=1: a separate instance for checks on a device, with its own application id,
 /// keyring item and media player name, so it never talks to a running RecorderCtrl or its data.
 pub fn test_mode() -> bool {
-    std::env::var("RECORDERCTRL_TEST").as_deref() == Ok("1")
+    if !cfg!(any(test, feature = "testhooks")) {
+        return false;
+    }
+    crate::hook!("RECORDERCTRL_TEST").as_deref() == Ok("1")
 }
 
 pub fn app_id() -> &'static str {
     if test_mode() { "com.vknxworks.RecorderCtrl.Test" } else { APP_ID }
+}
+
+
+/// This program's path for desktop entries (autostart, "Open with"): the installed
+/// ~/.local/bin/recorderctrl when it is there, otherwise the running file, never with the " (deleted)"
+/// that /proc/self/exe shows while an update replaces it.
+pub fn exe_path() -> String {
+    let installed = gtk::glib::home_dir().join(".local/bin/recorderctrl");
+    let cur = std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+    let cur = cur.strip_suffix(" (deleted)").unwrap_or(&cur).to_string();
+    if installed.is_file() && (cur.is_empty() || !std::path::Path::new(&cur).is_file() || cur.ends_with("/.local/bin/recorderctrl")) {
+        return installed.to_string_lossy().to_string();
+    }
+    if cur.is_empty() { "recorderctrl".to_string() } else { cur }
 }
 
 fn main() -> glib::ExitCode {
@@ -169,7 +199,7 @@ fn install_actions(app: &adw::Application) {
 /// actions (the notification buttons) at those seconds after start; "tab:<name>" and
 /// "page:<name>" open a tab or a page.
 fn test_steps(app: &adw::Application) {
-    let Ok(steps) = std::env::var("RECORDERCTRL_STEPS") else { return };
+    let Ok(steps) = crate::hook!("RECORDERCTRL_STEPS") else { return };
     for step in steps.split(',') {
         let Some((what, at)) = step.rsplit_once('@') else { continue };
         let Ok(secs) = at.parse::<f64>() else { continue };

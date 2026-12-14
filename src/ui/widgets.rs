@@ -243,7 +243,7 @@ pub fn copy(text: &str) {
 
 /// For checking flows on a device: RECORDERCTRL_AUTO=ok answers the next dialog with "ok" after 3 seconds.
 pub fn auto_respond(d: &adw::AlertDialog) {
-    if std::env::var("RECORDERCTRL_AUTO").as_deref() != Ok("ok") {
+    if crate::hook!("RECORDERCTRL_AUTO").as_deref() != Ok("ok") {
         return;
     }
     unsafe { std::env::remove_var("RECORDERCTRL_AUTO") };
@@ -446,8 +446,8 @@ pub fn warning_card(icon_name: &str, text: &str) -> gtk::Box {
 
 /// A thin progress bar (CtrlProgressBar).
 pub fn progress_bar(fraction: f64) -> gtk::ProgressBar {
-    let p = gtk::ProgressBar::builder().fraction(fraction).css_classes(["ctrl-progress"]).build();
-    p
+    
+    gtk::ProgressBar::builder().fraction(fraction).css_classes(["ctrl-progress"]).build()
 }
 
 /// A small, muted note under a form (FieldNote).

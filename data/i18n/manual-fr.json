@@ -5,8 +5,14 @@
  "Copying the model… {percent}%": "Copie du modèle… {percent} %",
  "Dark": "Sombre",
  "Follow system": "Suivre le système",
+ "For Transcribe while charging: RecorderCtrl keeps running after you close it and starts when you log in. When off, it only transcribes while RecorderCtrl is open.": "Pour Transcrire pendant la charge : RecorderCtrl continue de fonctionner une fois fermé et démarre à la connexion. Désactivé : il ne transcrit que lorsque RecorderCtrl est ouvert.",
  "Light": "Clair",
+ "Microphone": "Micro",
+ "Microphone mode": "Mode du micro",
  "Pure black": "Noir pur",
+ "Recording": "Enregistrement",
+ "Recording now": "Enregistrement en cours",
+ "Run in the background": "Fonctionner en arrière-plan",
  "The PIN can't be recovered. RecorderCtrl will delete all recordings kept in the app, reset its settings and turn the app lock off. Copies you saved to the Recordings folder are not deleted.": "Le code PIN ne peut pas être récupéré. RecorderCtrl supprimera tous les enregistrements conservés dans l'application, réinitialisera ses paramètres et désactivera le verrouillage. Les copies enregistrées dans le dossier Recordings ne sont pas supprimées.",
  "Theme": "Thème"
 }

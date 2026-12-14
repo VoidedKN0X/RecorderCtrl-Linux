@@ -64,8 +64,8 @@ pub fn page(win: &Window) -> adw::NavigationPage {
 
 /// A widget as a row of a group's list (so it stays above the group's footer).
 fn in_row(w: &impl IsA<gtk::Widget>) -> adw::PreferencesRow {
-    let r = adw::PreferencesRow::builder().activatable(false).focusable(false).child(w).build();
-    r
+    
+    adw::PreferencesRow::builder().activatable(false).focusable(false).child(w).build()
 }
 
 /// A row that shows its current choice and picks another in a bottom sheet (GroupChoice).
@@ -110,7 +110,7 @@ fn build(win: &Window, col: &gtk::Box) {
     let g = group(Some(t("Recording")), Some(t("Changes apply to the next recording. Recordings are kept in RecorderCtrl's private storage; Share or Save a copy hands one to other apps.")));
     g.add(&choice(win, t("Quality"), "recorderctrl-graphic-eq-symbolic", Quality::ALL.iter().map(|q| (*q, format!("{} · {}", quality_label(*q), quality_detail(*q)))).collect(), s.quality, |q| set(|s| s.quality = q)));
     g.add(&switch_row(t("Stereo"), Some(t("Uses two microphones where the phone has them; files are about twice as big")), Some("audio-headphones-symbolic"), s.stereo, |on| set(|s| s.stereo = on)));
-    g.add(&choice(win, t("Microphone"), "audio-input-microphone-symbolic", Source::ALL.iter().map(|x| (*x, format!("{} · {}", source_label(*x), source_detail(*x)))).collect(), s.source, |x| set(|s| s.source = x)));
+    g.add(&choice(win, t("Microphone mode"), "audio-input-microphone-symbolic", Source::ALL.iter().map(|x| (*x, format!("{} · {}", source_label(*x), source_detail(*x)))).collect(), s.source, |x| set(|s| s.source = x)));
     g.add(&choice(win, t("Microphone"), "audio-headset-symbolic", Mic::ALL.iter().map(|x| (*x, format!("{} · {}", mic_label(*x), mic_detail(*x)))).collect(), s.mic, |x| set(|s| s.mic = x)));
     g.add(&switch_row(t("Pause during calls"), Some(t("While the phone rings or a phone or internet call is going on, the recording pauses, and carries on after it")), Some("call-start-symbolic"), s.pause_on_call, |on| set(|s| s.pause_on_call = on)));
     g.add(&switch_row(t("Keep screen on"), Some(t("While recording on the Record screen")), Some("display-brightness-symbolic"), s.keep_screen_on, |on| set(|s| s.keep_screen_on = on)));
@@ -223,11 +223,10 @@ fn transcription_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
             let d = gtk::FileDialog::builder().title(t("Import a model")).modal(true).build();
             let w2 = w.clone();
             d.open(Some(w.widget()), gio::Cancellable::NONE, move |res| {
-                if let Ok(file) = res {
-                    if let Some(p) = file.path() {
+                if let Ok(file) = res
+                    && let Some(p) = file.path() {
                         import_model(&w2, p);
                     }
-                }
             });
         }));
     }
@@ -243,6 +242,10 @@ fn transcription_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
         }));
         g.add(&switch_row(t("Transcribe while charging"), Some(t("Recordings without a transcript are transcribed by themselves, one at a time, while the phone charges. Unplugging stops it; it carries on next time.")), Some("battery-full-charging-symbolic"), s.auto_transcribe, |on| {
             set(|s| s.auto_transcribe = on);
+            crate::stt::auto::apply();
+        }));
+        g.add(&switch_row(t("Run in the background"), Some(t("For Transcribe while charging: RecorderCtrl keeps running after you close it and starts when you log in. When off, it only transcribes while RecorderCtrl is open.")), Some("system-run-symbolic"), s.run_in_background, |on| {
+            set(|s| s.run_in_background = on);
             crate::stt::auto::apply();
         }));
         if s.auto_transcribe && m.is_none() {
@@ -323,7 +326,7 @@ fn import_question(win: &Window, b: backup::Backup) {
     let r = backup::apply(&b, &settings::load());
     let summary = [
         format!("{}: {}{}", t("Quality"), quality_label(r.quality), if r.stereo { format!(" · {}", t("Stereo")) } else { String::new() }),
-        format!("{}: {}", t("Microphone"), source_label(r.source)),
+        format!("{}: {}", t("Microphone mode"), source_label(r.source)),
         format!("{}: {}", t("Microphone"), mic_label(r.mic)),
     ]
     .join("\n");
@@ -365,7 +368,7 @@ fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
                     let ok = lock::verify_fingerprint().await && rt::run(lock::enable_fingerprint()).await;
                     if !ok {
                         w.toast(t("Couldn't set up fingerprint unlock"));
-                        w.nav().visible_page().map(|p| p.emit_by_name::<()>("showing", &[]));
+                        if let Some(p) = w.nav().visible_page() { p.emit_by_name::<()>("showing", &[]) }
                     }
                 });
             }

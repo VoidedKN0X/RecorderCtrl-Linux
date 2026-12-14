@@ -98,7 +98,7 @@ pub fn transcribe_dialog(win: &Window, r: &Recording) {
 fn player_bar(r: &Recording) -> gtk::Box {
     let row = hbox(12);
     row.add_css_class("player-bar");
-    let play = gtk::Button::builder().icon_name("media-playback-start-symbolic").css_classes(["play-tile"]).valign(gtk::Align::Center).build();
+    let play = gtk::Button::builder().icon_name("media-playback-start-symbolic").tooltip_text(t("Play")).css_classes(["play-tile"]).valign(gtk::Align::Center).build();
     {
         let r = r.clone();
         play.connect_clicked(move |_| player::toggle(&r));
@@ -132,6 +132,7 @@ fn player_bar(r: &Recording) -> gtk::Box {
             let mine = p.id == Some(r.id);
             let playing = mine && p.playing;
             play.set_icon_name(if playing { "media-playback-pause-symbolic" } else { "media-playback-start-symbolic" });
+            play.set_tooltip_text(Some(if playing { t("Pause") } else { t("Play") }));
             play.set_tooltip_text(Some(if playing { t("Pause") } else { t("Play") }));
             if playing {
                 play.add_css_class("playing");
@@ -316,16 +317,14 @@ pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
             let j = transcribe::running_for(id);
             if j.is_some() != shown_job.get() {
                 load();
-            } else if let Some(j) = j {
-                if let Some(rc) = running_box.first_child() {
+            } else if let Some(j) = j
+                && let Some(rc) = running_box.first_child() {
                     let rc = rc.downcast::<gtk::Box>().unwrap();
-                    if let (Some(row), Some(bar)) = (rc.first_child(), rc.last_child()) {
-                        if let (Some(l), Ok(p)) = (row.first_child().and_then(|x| x.downcast::<gtk::Label>().ok()), bar.downcast::<gtk::ProgressBar>()) {
+                    if let (Some(row), Some(bar)) = (rc.first_child(), rc.last_child())
+                        && let (Some(l), Ok(p)) = (row.first_child().and_then(|x| x.downcast::<gtk::Label>().ok()), bar.downcast::<gtk::ProgressBar>()) {
                             crate::ui::recordings::set_running(&l, &p, j.progress);
                         }
-                    }
                 }
-            }
         });
     }
     {
@@ -340,16 +339,15 @@ pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
             if old == idx {
                 return;
             }
-            if old >= 0 {
-                if let Some((_, l)) = lines.get(old as usize) {
+            if old >= 0
+                && let Some((_, l)) = lines.get(old as usize) {
                     l.remove_css_class("current");
                 }
-            }
-            if idx >= 0 {
-                if let Some((_, l)) = lines.get(idx as usize) {
+            if idx >= 0
+                && let Some((_, l)) = lines.get(idx as usize) {
                     l.add_css_class("current");
-                    if p.playing {
-                        if let Some(sc) = scroller.borrow().as_ref() {
+                    if p.playing
+                        && let Some(sc) = scroller.borrow().as_ref() {
                             let adj = sc.vadjustment();
                             if let Some(pt) = l.compute_point(sc, &gtk::graphene::Point::new(0.0, 0.0)) {
                                 let (y, h, page) = (pt.y() as f64, l.height() as f64, adj.page_size());
@@ -358,9 +356,7 @@ pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
                                 }
                             }
                         }
-                    }
                 }
-            }
         });
     }
     page

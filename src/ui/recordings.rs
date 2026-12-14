@@ -132,13 +132,11 @@ pub fn view(win: &Window) -> gtk::Widget {
                 rebuild();
                 return;
             }
-            if let Some(j) = job {
-                if let Some(c) = cards.borrow().get(&j.recording_id) {
-                    if let Some((l, p)) = &c.running {
+            if let Some(j) = job
+                && let Some(c) = cards.borrow().get(&j.recording_id)
+                    && let Some((l, p)) = &c.running {
                         set_running(l, p, j.progress);
                     }
-                }
-            }
         });
     }
     {
@@ -157,6 +155,7 @@ fn update_player(cards: &Cards) {
         let playing = p.id == Some(*id) && p.playing;
         c.play.set_icon_name(if playing { "media-playback-pause-symbolic" } else { "media-playback-start-symbolic" });
         c.play.set_tooltip_text(Some(if playing { t("Pause") } else { t("Play") }));
+        c.play.set_tooltip_text(Some(if playing { t("Pause") } else { t("Play") }));
         if playing {
             c.play.add_css_class("playing");
         } else {
@@ -164,11 +163,10 @@ fn update_player(cards: &Cards) {
         }
         c.play.set_sensitive(can_play);
         let pos = if p.id == Some(*id) { p.position_ms } else { 0 };
-        if let Some(s) = &c.scale {
-            if s.widget_name() != "dragging" {
+        if let Some(s) = &c.scale
+            && s.widget_name() != "dragging" {
                 s.set_value(pos as f64 / c.duration.max(1) as f64);
             }
-        }
         if let Some(l) = &c.time {
             l.set_label(&format!("{} / {}", format_duration(pos, false), format_duration(c.duration, false)));
         }
@@ -209,7 +207,7 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
         b.add_css_class("expanded");
     }
     let top = hbox(12);
-    let play = gtk::Button::builder().icon_name("media-playback-start-symbolic").css_classes(["play-tile"]).valign(gtk::Align::Center).build();
+    let play = gtk::Button::builder().icon_name("media-playback-start-symbolic").tooltip_text(t("Play")).css_classes(["play-tile"]).valign(gtk::Align::Center).build();
     {
         let r = r.clone();
         play.connect_clicked(move |_| {

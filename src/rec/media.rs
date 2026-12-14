@@ -24,19 +24,17 @@ pub fn duration_ms(f: &Path) -> i64 {
     if !f.is_file() {
         return 0;
     }
-    if let Ok(d) = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(15)) {
-        if let Ok(info) = d.discover_uri(&uri(f)) {
+    if let Ok(d) = gst_pbutils::Discoverer::new(gst::ClockTime::from_seconds(15))
+        && let Ok(info) = d.discover_uri(&uri(f)) {
             let has_audio = !info.audio_streams().is_empty();
-            if let Some(dur) = info.duration().filter(|d| d.mseconds() > 0) {
-                if has_audio {
+            if let Some(dur) = info.duration().filter(|d| d.mseconds() > 0)
+                && has_audio {
                     return dur.mseconds() as i64;
                 }
-            }
             if !has_audio {
                 return 0;
             }
         }
-    }
     // A recording that was cut off may not say how long it is: decode it through to the end.
     scan(f)
 }

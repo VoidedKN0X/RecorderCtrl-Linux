@@ -65,11 +65,10 @@ pub fn when_text(ms: i64) -> String {
     if same(&d, &now) {
         return f("Today {time}", &[("time", &t)]);
     }
-    if let Ok(y) = now.add_days(-1) {
-        if same(&d, &y) {
+    if let Ok(y) = now.add_days(-1)
+        && same(&d, &y) {
             return f("Yesterday {time}", &[("time", &t)]);
         }
-    }
     if d.year() == now.year() {
         format!("{} {} {t}", d.day_of_month(), month(d.month()))
     } else {
