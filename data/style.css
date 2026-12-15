@@ -30,7 +30,7 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 /* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, above the bottom,
    in the bar tone (42% see-through, solid with "Reduce transparency") with a thin edge and a soft shadow. */
 .ctrl-tabbar {
-  margin: 0 20px 28px 20px;
+  margin: 0 20px 12px 20px;
   padding: 0 6px;
   min-height: 60px;
   border-radius: 999px;
@@ -43,7 +43,7 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 .ctrl-tab { min-width: 48px; min-height: 48px; padding: 0 14px; margin: 6px 0; border-radius: 999px; background: transparent; color: var(--ctrl-muted); box-shadow: none; transition: background 200ms, color 200ms; }
 .ctrl-tab.selected { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); padding: 0 18px; }
 .ctrl-tab-label { font-weight: 600; font-size: 10.5pt; }
-.tab-content > viewport > clamp > box { margin-bottom: 104px; }
+.tab-content > viewport > clamp > box { margin-bottom: 88px; }
 
 /* Tab tops (TabTitle): "RecorderCtrl" small in the muted tone, then the tab's title, 24 semibold. */
 .wordmark { font-weight: 600; font-size: 10.5pt; letter-spacing: 0; color: var(--ctrl-muted); margin-left: 8px; }
