@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.vknxworks.RecorderCtrl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>RecorderCtrl</name>
+  <summary>Private, offline voice recorder with speech to text</summary>
+  <developer id="com.vknxworks">
+    <name>VKNXWorks</name>
+  </developer>
+  <description>
+    <p>RecorderCtrl is a private, offline voice recorder with speech to text on the phone. It records voice notes, talks and music with a live level meter, keeps going with the screen off, and turns recordings into text with the built-in whisper.cpp.</p>
+    <p>It never goes online. It is the Linux port of RecorderCtrl for Android.</p>
+    <ul>
+      <li>Recording with a live level meter and bookmarks</li>
+      <li>Pauses during calls</li>
+      <li>Choice of quality and microphone</li>
+      <li>Trim and cut recordings</li>
+      <li>Speech to text on the phone</li>
+      <li>Recovers cut-off recordings</li>
+      <li>App lock, in English, Dutch, French and German</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.vknxworks.RecorderCtrl.desktop</launchable>
+  <url type="homepage">https://github.com/VoidedKN0X/RecorderCtrl-Linux</url>
+  <url type="bugtracker">https://github.com/VoidedKN0X/RecorderCtrl-Linux/issues</url>
+  <url type="vcs-browser">https://github.com/VoidedKN0X/RecorderCtrl-Linux</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Recorder</category>
+  </categories>
+  <provides>
+    <binary>recorderctrl</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>touch</control>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <internet>offline-only</internet>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.5" date="2026-12-15">
+      <description>
+        <p>Full review: memory leaks fixed, lower idle battery use, smoother scrolling with the Android blur, text grows with the system text size, no keyboard popping up on page open, a "Run in the background" switch where the app can run in the background, translations and dates in your language, and many smaller look and stability fixes.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.5</url>
+    </release>
+    <release version="1.0.4" date="2026-12-14">
+      <description>
+        <p>Screens line up with the Android app: content and top bars 20 px from both edges, no doubled top bar padding.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.4</url>
+    </release>
+    <release version="1.0.3" date="2026-12-14">
+      <description>
+        <p>The Ctrl Tonal look of the Android app: colours from one tone (colour from the system accent by default), floating tab bar, new Record ring colours, new cards and top bars, new app icon, system fonts.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.3</url>
+    </release>
+    <release version="1.0.2" date="2026-12-14">
+      <description>
+        <p>The Share button icon now shows; the open-source licences sheet wraps cleanly.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.2</url>
+    </release>
+    <release version="1.0.1" date="2026-12-13">
+      <description>
+        <p>The app could make two encryption keys at once and lose data sealed with the first.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.1</url>
+    </release>
+    <release version="1.0.0" date="2026-12-13">
+      <description>
+        <p>First release.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.0</url>
+    </release>
+  </releases>
+</component>

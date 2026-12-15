@@ -8,7 +8,7 @@ sh scripts/build-phone.sh --release
 R=target/release-pkg/RecorderCtrl-Linux-$V-aarch64-alpine
 rm -rf "$R"; mkdir -p "$R"
 cp target/aarch64-unknown-linux-musl/release/recorderctrl "$R/"
-cp data/com.vknxworks.RecorderCtrl.desktop data/icons/com.vknxworks.RecorderCtrl.png LICENSE "$R/"
+cp data/com.vknxworks.RecorderCtrl.desktop data/com.vknxworks.RecorderCtrl.metainfo.xml data/icons/com.vknxworks.RecorderCtrl.png LICENSE "$R/"
 cp whisper.cpp/LICENSE "$R/LICENSE-whisper.cpp"
 cat > "$R/install.sh" <<'INST'
 #!/bin/sh
