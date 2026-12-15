@@ -145,5 +145,5 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&BackBar::closing(t("Profile")));
     tv.set_content(Some(&scrolled(&col)));
-    adw::NavigationPage::builder().title(t("You")).tag("you").child(&tv).build()
+    adw::NavigationPage::builder().title(t("You")).child(&tv).build()
 }

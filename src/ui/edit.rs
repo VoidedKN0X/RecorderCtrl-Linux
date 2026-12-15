@@ -210,6 +210,10 @@ fn body(win: &Window, r: &Recording) -> gtk::Box {
         })
     };
     refresh_cell.replace(Some(refresh.clone()));
+    // The refresh closure holds this cell and the cell the closure: emptied once the screen is
+    // closed (release.rs), or the screen stayed in memory.
+    let rc = refresh_cell.clone();
+    crate::ui::release::on_close(&col, move || drop(rc.take()));
     refresh();
     {
         // The preview stops at the end of the selection.

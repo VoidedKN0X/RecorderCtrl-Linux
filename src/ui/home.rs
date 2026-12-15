@@ -143,5 +143,22 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         let w = win.clone();
         gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(600), move || crate::ui::you::open_named(&w, &p));
     }
+    // RECORDERCTRL_TEST_SOAK=<secs> (test builds): every few seconds the next tab or screen, round and round,
+    // for long runs (soak.rs). "tab:<name>" picks a tab, the rest are RECORDERCTRL_PAGE screens.
+    #[cfg(feature = "testhooks")]
+    {
+        let steps = ["tab:record", "tab:recordings", "you", "settings:end", "notices"]
+            .into_iter()
+            .map(|t| {
+                let w = win.clone();
+                let f: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(move || match t.strip_prefix("tab:") {
+                    Some(tab) => w.select_tab(tab),
+                    None => crate::ui::you::open_named(&w, t),
+                });
+                (t, f)
+            })
+            .collect();
+        crate::ui::soak::start(win.widget(), "RECORDERCTRL_TEST_SOAK", "RECORDERCTRL_TEST_FONT", steps);
+    }
     adw::NavigationPage::builder().title("RecorderCtrl").tag("home").child(&overlay).build()
 }

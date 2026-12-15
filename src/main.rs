@@ -65,6 +65,8 @@ fn main() -> glib::ExitCode {
     let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
         app::set(app);
+        #[cfg(feature = "testhooks")]
+        ui::soak::font("RECORDERCTRL_TEST_FONT");
         events::init();
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::IconTheme::for_display(&display).add_resource_path("/com/vknxworks/RecorderCtrl/icons");

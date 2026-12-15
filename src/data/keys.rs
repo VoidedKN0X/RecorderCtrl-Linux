@@ -22,6 +22,10 @@ fn attrs() -> HashMap<&'static str, String> {
     HashMap::from([("application", crate::app_id().to_string()), ("kind", "data-key".to_string())])
 }
 
+/// Keyring calls give up after this: a keyring that never answers (or an unlock prompt nobody
+/// sees) must not leave the app waiting for ever.
+const KEYRING_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
+
 enum Found {
     Key([u8; 32]),
     None,
@@ -29,6 +33,10 @@ enum Found {
 }
 
 async fn fetch() -> Found {
+    tokio::time::timeout(KEYRING_WAIT, fetch_now()).await.unwrap_or(Found::Error)
+}
+
+async fn fetch_now() -> Found {
     let Ok(kr) = oo7::Keyring::new().await else { return Found::Error };
     if kr.unlock().await.is_err() {
         return Found::Error;
@@ -42,6 +50,10 @@ async fn fetch() -> Found {
 }
 
 async fn store(key: [u8; 32]) -> bool {
+    tokio::time::timeout(KEYRING_WAIT, store_now(key)).await.unwrap_or(false)
+}
+
+async fn store_now(key: [u8; 32]) -> bool {
     let Ok(kr) = oo7::Keyring::new().await else { return false };
     kr.unlock().await.ok();
     kr.create_item("RecorderCtrl data key", &attrs(), key.to_vec(), true).await.is_ok()

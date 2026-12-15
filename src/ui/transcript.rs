@@ -172,7 +172,7 @@ pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
     tv.add_top_bar(&header.hb);
     let content = vbox(0);
     tv.set_content(Some(&content));
-    let page = adw::NavigationPage::builder().title(&title).tag("transcript").child(&tv).build();
+    let page = adw::NavigationPage::builder().title(&title).child(&tv).build();
     let export = gtk::Button::builder().icon_name("document-send-symbolic").tooltip_text(t("Export")).css_classes(["square-button"]).valign(gtk::Align::Center).visible(false).build();
     header.pack_end(&export);
     let current: Rc<RefCell<Option<Transcript>>> = Rc::new(RefCell::new(None));
