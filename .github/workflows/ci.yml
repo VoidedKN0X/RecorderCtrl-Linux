@@ -28,8 +28,8 @@ jobs:
     permissions:
       contents: read
     with:
-      # GStreamer (whisper.cpp is built from the copy in this repository).
-      packages: gstreamer-dev gst-plugins-base-dev
+      # GStreamer, and the plugins the recording and editing tests use (whisper.cpp is built from the copy in this repository).
+      packages: gstreamer-dev gst-plugins-base-dev gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav
 
   release:
     needs: tests
@@ -40,5 +40,5 @@ jobs:
       id-token: write      # signing the build provenance attestation
       attestations: write  # storing it
     with:
-      # GStreamer (whisper.cpp is built from the copy in this repository).
-      packages: gstreamer-dev gst-plugins-base-dev
+      # GStreamer, and the plugins the recording and editing tests use (whisper.cpp is built from the copy in this repository).
+      packages: gstreamer-dev gst-plugins-base-dev gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav
