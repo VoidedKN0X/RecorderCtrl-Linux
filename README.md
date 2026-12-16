@@ -12,6 +12,10 @@ with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), built into the app.
 
 Part of the Ctrl series by VKNXWorks.
 
+## Screenshots
+
+<p><img src="data/screenshots/1-record.png" width="200" alt="Record"> <img src="data/screenshots/2-recordings.png" width="200" alt="Your recordings"> <img src="data/screenshots/3-trim.png" width="200" alt="Trim or cut a recording"></p>
+
 ## Features
 
 - **Works fully offline.** RecorderCtrl has no network code at all and never connects to anything

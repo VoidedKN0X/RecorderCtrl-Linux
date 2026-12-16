@@ -22,6 +22,24 @@
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.RecorderCtrl.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Record</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RecorderCtrl-Linux/main/data/screenshots/1-record.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Your recordings</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RecorderCtrl-Linux/main/data/screenshots/2-recordings.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Trim or cut a recording</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RecorderCtrl-Linux/main/data/screenshots/3-trim.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RecorderCtrl-Linux/main/data/screenshots/4-settings.png</image>
+    </screenshot>
+  </screenshots>
   <url type="homepage">https://github.com/VoidedKN0X/RecorderCtrl-Linux</url>
   <url type="bugtracker">https://github.com/VoidedKN0X/RecorderCtrl-Linux/issues</url>
   <url type="vcs-browser">https://github.com/VoidedKN0X/RecorderCtrl-Linux</url>
