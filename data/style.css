@@ -112,6 +112,7 @@ headerbar.tab-top { padding-left: 6px; padding-right: 14px; }
 .lock-badge { border-radius: 24px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 72px; min-height: 72px; }
 .brand { font-family: monospace; font-weight: 600; font-size: 9.75pt; letter-spacing: 1.5px; color: var(--ctrl-muted); }
 .pin-dots { font-size: 21pt; letter-spacing: 8px; color: var(--window-fg-color); }
+.pin-dots.pin-dots-long { font-size: 14pt; letter-spacing: 4px; }
 .pin-key { min-width: 72px; min-height: 56px; font-size: 16.5pt; border-radius: 999px; }
 
 /* Sub screen top bars (ScreenTopBar): a 44 square back button with a thin edge, then the title on the
@@ -127,3 +128,5 @@ headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 /* What scrolls under the floating bar is blurred on the page background (Haze's backgroundColor),
    so a see-through page never shows through sharp (blurbar.rs). */
 .ctrl-blur-source { background-color: var(--window-bg-color); }
+/* Messages above the floating tab bar. */
+toastoverlay.above-bar > toast { margin-bottom: 76px; }
