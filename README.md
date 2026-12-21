@@ -1,6 +1,6 @@
 # RecorderCtrl for Linux phones
 
-[![Tests](https://github.com/VoidedKN0X/RecorderCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/RecorderCtrl-Linux/actions/workflows/ci.yml)
+[![Tests](https://github.com/VoidedKN0X/RecorderCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/RecorderCtrl-Linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/VoidedKN0X/RecorderCtrl-Linux?label=release)](https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/latest) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 **A private, offline voice recorder with speech to text on the phone, for postmarketOS / Phosh.**
 
@@ -106,6 +106,41 @@ tap **Transcribe**. Bigger models (`ggml-small.bin`, `ggml-medium.bin`) are more
 more memory; quantised ones (`q5_1`, `q8_0`) are smaller and faster. It needs a 64-bit ARM processor with
 ARMv8.2 dot product (most phones from 2018 on).
 
+## Built by GitHub
+
+**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
+from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
+builds has no secrets and the job that publishes runs none of the app's code.
+
+**Check a download.** Compare `sha256sum RecorderCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
+the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
+`gh attestation verify RecorderCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/RecorderCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
+(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
+
+## Privacy
+
+RecorderCtrl has no server of its own and no analytics. It only talks to the servers and services you set up or that the app is for, and sends your data, sign-ins and keys nowhere else.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/RecorderCtrl-Linux/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
+## What can't exist on Phosh
+
+**Hide in screenshots** and **Hide in recent apps**: Wayland compositors give apps no way to keep their
+window out of screenshots or the app switcher, so those two switches are left out. **Android's share
+sheet** doesn't exist: Share opens the "Open with" app chooser with a copy named after the recording, and
+"Share the text" of a transcript copies it to the clipboard. **The phone's screen lock for "Forgot PIN?"**:
+there is no API for apps to ask for it, so the reset is confirmed in the app. **Unrestricted battery use**
+for "Transcribe while charging" is an Android setting; on Linux RecorderCtrl simply keeps running in the
+background while the setting is on (and starts at login for it). **Pausing for internet calls in other
+apps**: only calls in the Calls app (phone and SIP) and ModemManager can be seen. **Apps asking Android for
+a voice recording** map to `recorderctrl --record-for FILE`. **The Android app's microphone processing
+modes** map to PipeWire's echo-cancel source and a filter, as above. **Per-app language** is an Android
+setting; RecorderCtrl follows the phone's language. **The app icon** is the Android one on its coral tile; Phosh has no themed
+(monochrome) icons. **"Colour from wallpaper"** uses the accent colour chosen in the phone's settings
+(libadwaita's), the closest thing Phosh has to Android's wallpaper colours.
+
 ## Development
 
 Building from source and testing: [DEVELOPMENT.md](DEVELOPMENT.md).
@@ -169,34 +204,7 @@ Native apps for self-hosted services and everyday tools, all with the same desig
 | WakeCtrl | Keep the screen awake, per app or while charging | [WakeCtrl](https://github.com/VoidedKN0X/WakeCtrl) | – |
 | WrtCtrl | Manage your OpenWrt router | [WrtCtrl](https://github.com/VoidedKN0X/WrtCtrl) | [WrtCtrl-Linux](https://github.com/VoidedKN0X/WrtCtrl-Linux) |
 
-## Built by GitHub
-
-**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
-from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
-builds has no secrets and the job that publishes runs none of the app's code.
-
-**Check a download.** Compare `sha256sum RecorderCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
-the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
-`gh attestation verify RecorderCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/RecorderCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
-(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
-
-## Licence
+## License
 
 GPL-3.0, like RecorderCtrl. whisper.cpp and ggml are © The ggml authors, under the MIT licence
 ([whisper.cpp/LICENSE](whisper.cpp/LICENSE)); the app shows it under **Open-source parts** on the You page.
-
-## What can't exist on Phosh
-
-**Hide in screenshots** and **Hide in recent apps**: Wayland compositors give apps no way to keep their
-window out of screenshots or the app switcher, so those two switches are left out. **Android's share
-sheet** doesn't exist: Share opens the "Open with" app chooser with a copy named after the recording, and
-"Share the text" of a transcript copies it to the clipboard. **The phone's screen lock for "Forgot PIN?"**:
-there is no API for apps to ask for it, so the reset is confirmed in the app. **Unrestricted battery use**
-for "Transcribe while charging" is an Android setting; on Linux RecorderCtrl simply keeps running in the
-background while the setting is on (and starts at login for it). **Pausing for internet calls in other
-apps**: only calls in the Calls app (phone and SIP) and ModemManager can be seen. **Apps asking Android for
-a voice recording** map to `recorderctrl --record-for FILE`. **The Android app's microphone processing
-modes** map to PipeWire's echo-cancel source and a filter, as above. **Per-app language** is an Android
-setting; RecorderCtrl follows the phone's language. **The app icon** is the Android one on its coral tile; Phosh has no themed
-(monochrome) icons. **"Colour from wallpaper"** uses the accent colour chosen in the phone's settings
-(libadwaita's), the closest thing Phosh has to Android's wallpaper colours.
