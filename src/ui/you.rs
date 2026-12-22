@@ -19,6 +19,7 @@ const WHISPER_LICENCE: &str = include_str!("../../whisper.cpp/LICENSE");
 pub fn open_named(w: &Window, name: &str) {
     match name {
         "you" => w.push(&page(w)),
+        "toast" => w.toast("A message that is long enough to wrap over two lines"),
         "settings" => w.push(&crate::ui::settings::page(w)),
         "settings:end" | "settings:middle" => {
             let p = crate::ui::settings::page(w);

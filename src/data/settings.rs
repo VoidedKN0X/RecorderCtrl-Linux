@@ -112,6 +112,9 @@ pub struct Settings {
     /// before) doesn't carry over, as on Android.
     pub wallpaper_colour: bool,
     pub reduce_transparency: bool,
+    /// The phone's media controls (lock screen, quick settings) show the recording's name instead of
+    /// "Playing a recording". Off by default; never while the app lock is on.
+    pub name_in_controls: bool,
 }
 
 impl Default for Settings {
@@ -130,6 +133,7 @@ impl Default for Settings {
             theme: "system".into(),
             wallpaper_colour: true,
             reduce_transparency: false,
+            name_in_controls: false,
         }
     }
 }

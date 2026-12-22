@@ -81,13 +81,20 @@ fn status(s: &PlayState) -> &'static str {
     }
 }
 
+/// What the phone's media controls call the recording: its name only when you asked for that in
+/// Settings and the app lock is off (the controls also show on the phone's lock screen); otherwise
+/// just "Playing a recording".
+fn controls_title(opt_in: bool, app_lock: bool, name: &str) -> String {
+    if opt_in && !app_lock && !name.trim().is_empty() { name.to_string() } else { t("Playing a recording").to_string() }
+}
+
 fn metadata(s: &PlayState) -> glib::Variant {
     let d = glib::VariantDict::new(None);
     if let Some(id) = s.id {
         let path = glib::variant::ObjectPath::try_from(format!("/com/vknxworks/RecorderCtrl/recording/r{}", id.unsigned_abs())).unwrap_or_else(|_| glib::variant::ObjectPath::try_from("/org/mpris/MediaPlayer2/TrackList/NoTrack".to_string()).unwrap());
         d.insert_value("mpris:trackid", &path.to_variant());
         d.insert_value("mpris:length", &(s.duration_ms * 1000).to_variant());
-        d.insert_value("xesam:title", &t("Playing a recording").to_variant());
+        d.insert_value("xesam:title", &controls_title(crate::data::settings::load().name_in_controls, crate::data::lock::enabled(), &player::title()).to_variant());
         d.insert_value("xesam:artist", &vec!["RecorderCtrl".to_string()].to_variant());
     }
     d.end()
@@ -202,6 +209,18 @@ pub fn stop() {
 }
 
 /// Announces what changed (PropertiesChanged).
+/// The title's setting changed: tell the phone's media controls now.
+pub fn title_changed(s: &PlayState) {
+    let Some(conn) = BUS.with(|b| b.borrow().conn.clone()) else { return };
+    if s.id.is_none() {
+        return;
+    }
+    let changed = glib::VariantDict::new(None);
+    changed.insert_value("Metadata", &metadata(s));
+    let args = ("org.mpris.MediaPlayer2.Player", changed.end(), Vec::<String>::new()).to_variant();
+    let _ = conn.emit_signal(None, PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged", Some(&args));
+}
+
 pub fn update(s: &PlayState) {
     let Some(conn) = BUS.with(|b| b.borrow().conn.clone()) else { return };
     let now = (status(s).to_string(), s.id, (s.speed * 100.0) as i64);
@@ -232,4 +251,17 @@ pub fn update(s: &PlayState) {
 pub fn seeked(ms: i64) {
     let Some(conn) = BUS.with(|b| b.borrow().conn.clone()) else { return };
     let _ = conn.emit_signal(None, PATH, "org.mpris.MediaPlayer2.Player", "Seeked", Some(&((ms * 1000),).to_variant()));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::controls_title;
+
+    #[test]
+    fn the_name_only_when_asked_and_unlocked() {
+        assert_eq!(controls_title(false, false, "Meeting notes"), "Playing a recording");
+        assert_eq!(controls_title(true, false, "Meeting notes"), "Meeting notes");
+        assert_eq!(controls_title(true, true, "Meeting notes"), "Playing a recording");
+        assert_eq!(controls_title(true, false, "  "), "Playing a recording");
+    }
 }

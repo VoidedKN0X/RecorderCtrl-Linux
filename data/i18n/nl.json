@@ -129,6 +129,8 @@
 "Play": "Afspelen",
 "Play the selection": "De selectie afspelen",
 "Playing": "Speelt af",
+"Show the recording's name in the phone's media controls instead of \"Playing a recording\". They also show on the lock screen.": "Toon de naam van de opname in de mediabediening van de telefoon in plaats van 'Een opname speelt af'. Die is ook op het vergrendelscherm te zien.",
+"Name in the media controls": "Naam in de mediabediening",
 "Playing a recording": "Een opname speelt af",
 "Privacy and security": "Privacy en beveiliging",
 "Profile": "Profiel",

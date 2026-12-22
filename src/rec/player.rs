@@ -13,6 +13,17 @@ use crate::data::recordings::Recording;
 use crate::events::{self, Event};
 use crate::i18n::t;
 
+/// The media controls' title follows its setting at once.
+pub fn refresh_controls() {
+    let s = PLAYER.with(|p| p.borrow().state.clone());
+    crate::rec::mpris::title_changed(&s);
+}
+
+/// The name of the recording that is loaded ("" when none).
+pub fn title() -> String {
+    PLAYER.with(|p| p.borrow().title.clone())
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlayState {
     pub id: Option<i64>,

@@ -351,6 +351,13 @@ fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
             crate::ui::lock::disable(&w);
         }
     }));
+    // Not offered while the app lock is on: the media controls show on the phone's lock screen.
+    if !lock::enabled() {
+        g.add(&switch_row(t("Name in the media controls"), Some(t("Show the recording's name in the phone's media controls instead of \"Playing a recording\". They also show on the lock screen.")), Some("audio-x-generic-symbolic"), s.name_in_controls, |on| {
+            set(|s| s.name_in_controls = on);
+            crate::rec::player::refresh_controls();
+        }));
+    }
     if lock::enabled() {
         let w = win.clone();
         g.add(&nav_row(t("Change app PIN"), Some(&f("At least {n} digits, separate from your phone's PIN", &[("n", &lock::PIN_MIN)])), Some("dialog-password-symbolic"), move || crate::ui::lock::change(&w)));

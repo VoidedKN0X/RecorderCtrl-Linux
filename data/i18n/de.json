@@ -129,6 +129,8 @@
 "Play": "Abspielen",
 "Play the selection": "Auswahl abspielen",
 "Playing": "Wird abgespielt",
+"Show the recording's name in the phone's media controls instead of \"Playing a recording\". They also show on the lock screen.": "Den Namen der Aufnahme in der Mediensteuerung des Telefons zeigen statt „Eine Aufnahme wird abgespielt“. Sie erscheint auch auf dem Sperrbildschirm.",
+"Name in the media controls": "Name in der Mediensteuerung",
 "Playing a recording": "Eine Aufnahme wird abgespielt",
 "Privacy and security": "Datenschutz und Sicherheit",
 "Profile": "Profil",

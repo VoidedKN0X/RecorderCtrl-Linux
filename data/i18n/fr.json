@@ -129,6 +129,8 @@
 "Play": "Lire",
 "Play the selection": "Lire la sélection",
 "Playing": "Lecture en cours",
+"Show the recording's name in the phone's media controls instead of \"Playing a recording\". They also show on the lock screen.": "Afficher le nom de l'enregistrement dans les commandes multimédia du téléphone au lieu de « Lecture d'un enregistrement ». Elles apparaissent aussi sur l'écran de verrouillage.",
+"Name in the media controls": "Nom dans les commandes multimédia",
 "Playing a recording": "Lecture d'un enregistrement",
 "Privacy and security": "Confidentialité et sécurité",
 "Profile": "Profil",

@@ -36,7 +36,8 @@ Part of the Ctrl series by VKNXWorks.
 - **Recordings:** a list with name, date, length and size, search through names and transcripts, and a
   player with seeking and 0.75× to 2× speed (without changing the pitch), with **playback controls in the
   notification** and on Phosh's lock screen and quick settings (MPRIS; it only says "Playing a recording",
-  not its name): play or pause, 10 seconds back or forward
+  not its name, unless you turn on **Name in the media controls** in Settings, which is only offered
+  while the app lock is off): play or pause, 10 seconds back or forward
 - **Trim and cut:** keep only a part of a recording, or remove a part, without re-encoding; the result is
   saved as a new recording next to the original, with the bookmarks moved along
 - **Speech to text on the phone** with whisper.cpp 1.9.5: transcribe a recording in the background with
