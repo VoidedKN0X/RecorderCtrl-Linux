@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.10 (2026-12-22)
+
+Settings > Privacy and security > "Name in the media controls": the phone's media controls can show the recording's name instead of "Playing a recording" (off by default; not offered while the app lock is on). Tapping the tab you are on scrolls back to the top; messages at the bottom wrap instead of being cut off.
+
 ## v1.0.9 (2026-12-18)
 
 The app lock is harder to get around: the PIN is also tied to a secret in the phone's keyring, the lock stays on when its settings file is removed, the app locks when the phone's screen locks. PINs of 10 to 12 digits fit on the lock screen. Messages appear above the tab bar.
