@@ -4,6 +4,10 @@
 //! half-precision maths and dot product, no OpenMP, nothing downloaded.
 
 fn main() {
+    // musl gives a thread 128 KB of stack unless the program or a library asks for more. The app gets
+    // 2 MB through GTK (pixman), but the test program doesn't load GTK, and GStreamer's file writer
+    // alone puts 120 KB on the stack: recording Opus in a test crashed. 1 MB, only used when needed.
+    println!("cargo:rustc-link-arg=-Wl,-z,stack-size=1048576");
     glib_build_tools::compile_resources(&["data"], "data/resources.gresource.xml", "recorderctrl.gresource");
     println!("cargo:rerun-if-changed=native/whisper_shim.cpp");
     println!("cargo:rerun-if-changed=build.rs");

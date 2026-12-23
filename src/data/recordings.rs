@@ -184,7 +184,11 @@ pub fn load(active: Option<&Path>) {
             }
             let target = dir.join(name.trim_end_matches(".part"));
             rescued_names.insert(name.trim_end_matches(".part").to_string());
-            if crate::rec::media::scan(&p) <= 0 || std::fs::rename(&p, &target).is_err() {
+            // One that can't be read now stays as it is and is tried again at the next start; only what
+            // holds no sound at all (just a file header) goes.
+            if crate::rec::media::scan(&p) > 0 {
+                let _ = std::fs::rename(&p, &target);
+            } else if e.metadata().is_ok_and(|m| m.len() < 4096) {
                 let _ = std::fs::remove_file(&p);
             }
         }

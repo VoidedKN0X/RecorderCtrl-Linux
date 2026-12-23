@@ -29,7 +29,10 @@ jobs:
       contents: read
     with:
       # GStreamer, and the plugins the recording and editing tests use (whisper.cpp is built from the copy in this repository).
-      packages: gstreamer-dev gst-plugins-base-dev gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav
+      # gdb and the debug symbols: a test that crashes leaves a backtrace in the log.
+      packages: gstreamer-dev gst-plugins-base-dev gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav gdb musl-dbg glib-dbg gstreamer-dbg gst-plugins-base-dbg gst-plugins-good-dbg gst-plugins-bad-dbg gst-libav-dbg
+      prepare: |
+        printf '[target."cfg(all())"]\nrunner = ["/src/scripts/test-runner.sh"]\n' >> "${CARGO_HOME:-/root/.cargo}/config.toml"
 
   release:
     needs: tests

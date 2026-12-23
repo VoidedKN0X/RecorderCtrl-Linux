@@ -266,20 +266,12 @@ fn forgot(win: &Window) {
         crate::rec::player::stop();
         crate::stt::transcribe::cancel();
         rt::spawn_local(async move {
-            // The recordings first, the lock last: cut off halfway, what is left stays locked.
-            let (tx, rx) = async_channel::bounded::<bool>(1);
-            std::thread::spawn(move || {
-                let gone = crate::data::recordings::delete_all();
-                crate::data::transcripts::clear();
-                crate::data::paths::clean_share_dir();
-                let _ = tx.send_blocking(gone);
-            });
-            if !rx.recv().await.unwrap_or(false) {
+            // Written down first, then the data, the lock last: cut off halfway, it is finished at the
+            // next start.
+            if !rt::run(crate::data::reset::run()).await {
                 w2.toast(t("Couldn't delete everything, so the app lock stays on. Try again."));
                 return;
             }
-            rt::run(lock::reset()).await;
-            crate::data::settings::reset();
             let s = crate::data::settings::load();
             crate::theme::apply(&s.theme);
             crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);

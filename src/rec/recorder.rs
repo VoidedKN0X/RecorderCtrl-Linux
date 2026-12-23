@@ -260,7 +260,9 @@ fn build(part: &std::path::Path, s: &settings::Settings, pick: MicPick) -> Resul
             chain.push(gst::ElementFactory::make("mp4mux").property("fragment-duration", 1000u32).build().map_err(|_| ())?);
         }
     }
-    chain.push(gst::ElementFactory::make("filesink").property("location", part.to_string_lossy().to_string()).build().map_err(|_| ())?);
+    // Straight to the file: by default the sink keeps back up to 64 KB, 8 seconds of Opus, and a
+    // recording cut off by a crash lost that (a short one was empty).
+    chain.push(gst::ElementFactory::make("filesink").property_from_str("buffer-mode", "unbuffered").property("location", part.to_string_lossy().to_string()).build().map_err(|_| ())?);
     pipeline.add_many(&chain).map_err(|_| ())?;
     gst::Element::link_many(&chain).map_err(|_| ())?;
     Ok(pipeline)
