@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.13 (2026-12-23)
+
+New: correct a transcript. Tap the pencil, then a line, to listen to it, change it or remove it. The corrected text is used for search and in the exported files.
+
 ## v1.0.12 (2026-12-23)
 
 A recording that is cut off, for example by a crash, now keeps its sound: in Opus a short one was lost, in the other formats the last seconds could be. If "Forgot PIN?" is interrupted, RecorderCtrl finishes it at the next start, before anything shows.

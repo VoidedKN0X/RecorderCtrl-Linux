@@ -62,6 +62,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.13" date="2026-12-23">
+      <description>
+        <p>New: correct a transcript. Tap the pencil, then a line, to listen to it, change it or remove it. The corrected text is used for search and in the exported files.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.13</url>
+    </release>
     <release version="1.0.12" date="2026-12-23">
       <description>
         <p>A recording that is cut off, for example by a crash, now keeps its sound: in Opus a short one was lost, in the other formats the last seconds could be. If "Forgot PIN?" is interrupted, RecorderCtrl finishes it at the next start, before anything shows.</p>
