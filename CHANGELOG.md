@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.11 (2026-12-23)
+
+"Forgot PIN?" now deletes your recordings first and takes the app lock off last; if something can't be deleted, the lock stays on. With large text the timer stays inside its ring and nothing is cut off any more, and file sizes use a decimal comma in Dutch, French and German.
+
 ## v1.0.10 (2026-12-22)
 
 Settings > Privacy and security > "Name in the media controls": the phone's media controls can show the recording's name instead of "Playing a recording" (off by default; not offered while the app lock is on). Tapping the tab you are on scrolls back to the top; messages at the bottom wrap instead of being cut off.
