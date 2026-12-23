@@ -62,6 +62,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.12" date="2026-12-23">
+      <description>
+        <p>A recording that is cut off, for example by a crash, now keeps its sound: in Opus a short one was lost, in the other formats the last seconds could be. If "Forgot PIN?" is interrupted, RecorderCtrl finishes it at the next start, before anything shows.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.12</url>
+    </release>
     <release version="1.0.11" date="2026-12-23">
       <description>
         <p>"Forgot PIN?" now deletes your recordings first and takes the app lock off last; if something can't be deleted, the lock stays on. With large text the timer stays inside its ring and nothing is cut off any more, and file sizes use a decimal comma in Dutch, French and German.</p>

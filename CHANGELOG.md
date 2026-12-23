@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.12 (2026-12-23)
+
+A recording that is cut off, for example by a crash, now keeps its sound: in Opus a short one was lost, in the other formats the last seconds could be. If "Forgot PIN?" is interrupted, RecorderCtrl finishes it at the next start, before anything shows.
+
 ## v1.0.11 (2026-12-23)
 
 "Forgot PIN?" now deletes your recordings first and takes the app lock off last; if something can't be deleted, the lock stays on. With large text the timer stays inside its ring and nothing is cut off any more, and file sizes use a decimal comma in Dutch, French and German.
