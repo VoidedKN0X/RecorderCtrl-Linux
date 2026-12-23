@@ -41,6 +41,9 @@ pub struct Transcript {
     pub created_at: i64,
     #[serde(default)]
     pub segments: Vec<Segment>,
+    /// A line was corrected by hand: making the transcript again would lose that.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub edited: bool,
 }
 
 fn one() -> i32 {
@@ -51,6 +54,22 @@ impl Transcript {
     /// All text on one line, for search.
     pub fn full_text(&self) -> String {
         self.segments.iter().map(|s| s.text.as_str()).collect::<Vec<_>>().join(" ")
+    }
+
+    /// Corrects line [index]: its times stay, an empty text takes the line out. False when that line no
+    /// longer reads [old] (the transcript was made again meanwhile); then nothing changes.
+    pub fn correct(&mut self, index: usize, old: &Segment, text: &str) -> bool {
+        if self.segments.get(index) != Some(old) {
+            return false;
+        }
+        let text = clean(text);
+        if text.is_empty() {
+            self.segments.remove(index);
+        } else {
+            self.segments[index].text = text;
+        }
+        self.edited = true;
+        true
     }
 }
 
@@ -173,6 +192,12 @@ pub fn get(recording_file: &str) -> Option<Transcript> {
             None
         }
     }
+}
+
+/// Corrects one line of a recording's transcript ([Transcript::correct]); true when it is saved.
+/// Worker thread.
+pub fn correct(recording_file: &str, index: usize, old: &Segment, text: &str) -> bool {
+    get(recording_file).is_some_and(|mut t| t.correct(index, old, text) && save(&t))
 }
 
 fn move_aside(base: &PathBuf) -> bool {
@@ -307,5 +332,24 @@ mod tests {
         let t: Transcript = serde_json::from_str(j).unwrap();
         assert_eq!(t.segments[0].text, "Hallo");
         assert_eq!(t.full_text(), "Hallo");
+        // A transcript nobody corrected is written as Android writes it.
+        assert!(!t.edited && !serde_json::to_string(&t).unwrap().contains("edited"));
+    }
+
+    #[test]
+    fn corrections() {
+        let segments = vec![seg(0, 1500, " Helo there"), seg(1500, 2000, "Thanks for watching!"), seg(2000, 3000, "Bye")];
+        let mut t = Transcript { version: 1, recording: "rec_1.m4a".into(), language: "en".into(), model: String::new(), created_at: 5, segments: segments.clone(), edited: false };
+        assert!(t.correct(0, &segments[0], "  Hello\nthere "));
+        assert_eq!(t.segments[0], seg(0, 1500, "Hello there"));
+        // Emptied: the line goes, the others keep their times.
+        assert!(t.correct(1, &segments[1], " \n"));
+        assert_eq!(to_srt(&t.segments), "1\n00:00:00,000 --> 00:00:01,500\nHello there\n\n2\n00:00:02,000 --> 00:00:03,000\nBye\n\n");
+        // Another line stands there now, or none: nothing changes.
+        let before = t.clone();
+        assert!(!t.correct(0, &segments[0], "x") && !t.correct(7, &segments[2], "x"));
+        assert_eq!(t, before);
+        let again: Transcript = serde_json::from_str(&serde_json::to_string(&t).unwrap()).unwrap();
+        assert!(again.edited && again == t);
     }
 }

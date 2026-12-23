@@ -223,7 +223,7 @@ fn run(r: &Recording, model: &models::ModelInfo, language: &str, cancel: &Atomic
         if recordings::get(r.id).is_none() {
             return Outcome::Cancelled(r.id);
         }
-        let t = Transcript { version: 1, recording: r.file.clone(), language: if lang == "auto" { String::new() } else { lang }, model: model.name.clone(), created_at: crate::data::paths::now_ms(), segments };
+        let t = Transcript { version: 1, recording: r.file.clone(), language: if lang == "auto" { String::new() } else { lang }, model: model.name.clone(), created_at: crate::data::paths::now_ms(), segments, edited: false };
         if transcripts::save(&t) { Outcome::Done(r.id) } else { Outcome::Failed(r.id, Error::Failed) }
     })();
     *canceller.lock().unwrap() = None;

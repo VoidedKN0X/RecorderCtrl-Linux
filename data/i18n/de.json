@@ -257,5 +257,14 @@
 "{n} bookmarks": "{n} Lesezeichen",
 "{n} recording": "{n} Aufnahme",
 "{n} recordings": "{n} Aufnahmen",
-"Couldn't delete everything, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, deshalb bleibt die App-Sperre an. Versuche es noch einmal."
+"Couldn't delete everything, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, deshalb bleibt die App-Sperre an. Versuche es noch einmal.",
+"Correct the text": "Text korrigieren",
+"Correct this line": "Diese Zeile korrigieren",
+"Tap a line to correct it.": "Tippe auf eine Zeile, um sie zu korrigieren.",
+"Text of this line": "Text dieser Zeile",
+"Play this line": "Diese Zeile abspielen",
+"The time of the line stays. Leave it empty to remove the line.": "Die Zeit der Zeile bleibt. Leer lassen, um die Zeile zu entfernen.",
+"Couldn't save the correction. Nothing was changed.": "Die Korrektur konnte nicht gespeichert werden. Es wurde nichts geändert.",
+"You corrected lines of this transcript. Transcribing again replaces them.": "Du hast Zeilen dieses Transkripts korrigiert. Eine neue Transkription ersetzt sie.",
+"Done": "Fertig"
 }

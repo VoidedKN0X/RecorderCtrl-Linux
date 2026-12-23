@@ -43,7 +43,8 @@ Part of the Ctrl series by VKNXWorks.
 - **Speech to text on the phone** with whisper.cpp 1.9.5: transcribe a recording in the background with
   progress and Cancel (also in the notification), in the language you pick or detected automatically. The
   transcript shows every line with its time (tap one to play from there; the line being played is
-  highlighted and followed), is searchable from the Recordings tab, and exports as .txt or .srt. You import
+  highlighted and followed), is searchable from the Recordings tab, and exports as .txt or .srt. The pencil
+  lets you **correct the text**: tap a line to listen to it, change it, or empty it to remove it. You import
   the model file yourself (RecorderCtrl never downloads anything); nothing is uploaded. Optionally
   **transcribe while charging**: recordings without a transcript are done by themselves, one at a time,
   while the phone charges; unplugging stops it and it carries on next time

@@ -257,5 +257,14 @@
 "{n} bookmarks": "{n} repères",
 "{n} recording": "{n} enregistrement",
 "{n} recordings": "{n} enregistrements",
-"Couldn't delete everything, so the app lock stays on. Try again.": "Impossible de tout supprimer : le verrouillage reste donc activé. Réessayez."
+"Couldn't delete everything, so the app lock stays on. Try again.": "Impossible de tout supprimer : le verrouillage reste donc activé. Réessayez.",
+"Correct the text": "Corriger le texte",
+"Correct this line": "Corriger cette ligne",
+"Tap a line to correct it.": "Touchez une ligne pour la corriger.",
+"Text of this line": "Texte de cette ligne",
+"Play this line": "Écouter cette ligne",
+"The time of the line stays. Leave it empty to remove the line.": "Le minutage de la ligne reste. Laissez vide pour supprimer la ligne.",
+"Couldn't save the correction. Nothing was changed.": "La correction n'a pas pu être enregistrée. Rien n'a été modifié.",
+"You corrected lines of this transcript. Transcribing again replaces them.": "Vous avez corrigé des lignes de cette transcription. Une nouvelle transcription les remplacera.",
+"Done": "Terminé"
 }
