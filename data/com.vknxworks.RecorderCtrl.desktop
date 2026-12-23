@@ -2,7 +2,13 @@
 Type=Application
 Name=RecorderCtrl
 GenericName=Voice Recorder
+GenericName[nl]=Geluidsrecorder
+GenericName[fr]=Enregistreur vocal
+GenericName[de]=Sprachrekorder
 Comment=Private, offline voice recorder with speech to text
+Comment[nl]=Private, offline geluidsrecorder met spraak naar tekst
+Comment[fr]=Enregistreur vocal privé et hors ligne avec transcription
+Comment[de]=Privater Offline-Rekorder mit Sprache-zu-Text
 Exec=recorderctrl
 Icon=com.vknxworks.RecorderCtrl
 Terminal=false
@@ -15,4 +21,7 @@ Actions=record;
 
 [Desktop Action record]
 Name=Record
+Name[nl]=Opnemen
+Name[fr]=Enregistrer
+Name[de]=Aufnehmen
 Exec=recorderctrl --record

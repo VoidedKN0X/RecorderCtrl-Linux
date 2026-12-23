@@ -5,20 +5,50 @@
   <project_license>GPL-3.0-only</project_license>
   <name>RecorderCtrl</name>
   <summary>Private, offline voice recorder with speech to text</summary>
+  <summary xml:lang="nl">Private, offline geluidsrecorder met spraak naar tekst</summary>
+  <summary xml:lang="fr">Enregistreur vocal privé et hors ligne avec transcription</summary>
+  <summary xml:lang="de">Privater Offline-Rekorder mit Sprache-zu-Text</summary>
   <developer id="com.vknxworks">
     <name>VKNXWorks</name>
   </developer>
   <description>
     <p>RecorderCtrl is a private, offline voice recorder with speech to text on the phone. It records voice notes, talks and music with a live level meter, keeps going with the screen off, and turns recordings into text with the built-in whisper.cpp.</p>
+    <p xml:lang="nl">RecorderCtrl is een private, offline geluidsrecorder met spraak naar tekst op de telefoon. Het neemt spraaknotities, gesprekken en muziek op met een live niveaumeter, gaat door met het scherm uit, en zet opnamen om in tekst met de ingebouwde whisper.cpp.</p>
+    <p xml:lang="fr">RecorderCtrl est un enregistreur vocal privé et hors ligne avec transcription sur le téléphone. Il enregistre notes vocales, conférences et musique avec un indicateur de niveau en direct, continue écran éteint, et transforme les enregistrements en texte grâce à whisper.cpp intégré.</p>
+    <p xml:lang="de">RecorderCtrl ist ein privater Offline-Rekorder mit Sprache-zu-Text auf dem Telefon. Er nimmt Sprachnotizen, Vorträge und Musik mit Live-Pegelanzeige auf, läuft bei ausgeschaltetem Bildschirm weiter und macht mit dem eingebauten whisper.cpp Text aus Aufnahmen.</p>
     <p>It never goes online. It is the Linux port of RecorderCtrl for Android.</p>
+    <p xml:lang="nl">Het gaat nooit online. Het is de Linux-versie van RecorderCtrl voor Android.</p>
+    <p xml:lang="fr">Il ne va jamais en ligne. C'est la version Linux de RecorderCtrl pour Android.</p>
+    <p xml:lang="de">Er geht nie online. Es ist die Linux-Version von RecorderCtrl für Android.</p>
     <ul>
       <li>Recording with a live level meter and bookmarks</li>
+      <li xml:lang="nl">Opnemen met een live niveaumeter en bladwijzers</li>
+      <li xml:lang="fr">Enregistrement avec indicateur de niveau en direct et repères</li>
+      <li xml:lang="de">Aufnahme mit Live-Pegelanzeige und Lesezeichen</li>
       <li>Pauses during calls</li>
+      <li xml:lang="nl">Pauzeert tijdens oproepen</li>
+      <li xml:lang="fr">Pause pendant les appels</li>
+      <li xml:lang="de">Pausiert bei Anrufen</li>
       <li>Choice of quality and microphone</li>
+      <li xml:lang="nl">Keuze van kwaliteit en microfoon</li>
+      <li xml:lang="fr">Choix de la qualité et du micro</li>
+      <li xml:lang="de">Wahl von Qualität und Mikrofon</li>
       <li>Trim and cut recordings</li>
+      <li xml:lang="nl">Opnamen inkorten en knippen</li>
+      <li xml:lang="fr">Rognage et coupe des enregistrements</li>
+      <li xml:lang="de">Aufnahmen kürzen und schneiden</li>
       <li>Speech to text on the phone</li>
+      <li xml:lang="nl">Spraak naar tekst op de telefoon</li>
+      <li xml:lang="fr">Transcription sur le téléphone</li>
+      <li xml:lang="de">Sprache-zu-Text auf dem Telefon</li>
       <li>Recovers cut-off recordings</li>
+      <li xml:lang="nl">Herstelt afgebroken opnamen</li>
+      <li xml:lang="fr">Récupère les enregistrements interrompus</li>
+      <li xml:lang="de">Stellt abgebrochene Aufnahmen wieder her</li>
       <li>App lock, in English, Dutch, French and German</li>
+      <li xml:lang="nl">App-vergrendeling, in het Engels, Nederlands, Frans en Duits</li>
+      <li xml:lang="fr">Verrouillage de l'app, en anglais, néerlandais, français et allemand</li>
+      <li xml:lang="de">App-Sperre, auf Englisch, Niederländisch, Französisch und Deutsch</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.RecorderCtrl.desktop</launchable>
