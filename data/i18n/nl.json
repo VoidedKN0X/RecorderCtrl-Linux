@@ -256,5 +256,6 @@
 "{n} bookmark": "{n} bladwijzer",
 "{n} bookmarks": "{n} bladwijzers",
 "{n} recording": "{n} opname",
-"{n} recordings": "{n} opnames"
+"{n} recordings": "{n} opnames",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Kon niet alles verwijderen, dus de app-vergrendeling blijft aan. Probeer het opnieuw."
 }

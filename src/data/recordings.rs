@@ -323,8 +323,8 @@ pub fn share_copy(r: &Recording) -> Option<PathBuf> {
     Some(target)
 }
 
-/// Removes everything, transcripts included ("Forgot PIN?").
-pub fn delete_all() {
+/// Removes everything, transcripts included ("Forgot PIN?"). True when no file is left.
+pub fn delete_all() -> bool {
     {
         let _g = transcripts::FILE_LOCK.lock().unwrap();
         if let Ok(rd) = std::fs::read_dir(paths::recordings_dir()) {
@@ -343,4 +343,5 @@ pub fn delete_all() {
         }
     }
     change(|_| vec![]);
+    std::fs::read_dir(paths::recordings_dir()).is_ok_and(|mut d| d.next().is_none())
 }

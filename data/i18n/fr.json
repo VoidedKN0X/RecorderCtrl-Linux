@@ -185,7 +185,7 @@
 "Speech to text": "Transcription vocale",
 "Speech to text runs on this phone with {model}; nothing is uploaded. It can take a while for long recordings. It keeps going with the screen off, and you can cancel it in the notification.": "La transcription se fait sur ce téléphone avec {model} ; rien n'est envoyé. Cela peut prendre du temps pour les longs enregistrements. Elle continue écran éteint, et vous pouvez l'annuler depuis la notification.",
 "Standard": "Standard",
-"Start": "Démarrer",
+"Start": "Début",
 "Stereo": "Stéréo",
 "Stop and save": "Arrêter et enregistrer",
 "Support RecorderCtrl": "Soutenir RecorderCtrl",
@@ -256,5 +256,6 @@
 "{n} bookmark": "{n} repère",
 "{n} bookmarks": "{n} repères",
 "{n} recording": "{n} enregistrement",
-"{n} recordings": "{n} enregistrements"
+"{n} recordings": "{n} enregistrements",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Impossible de tout supprimer : le verrouillage reste donc activé. Réessayez."
 }

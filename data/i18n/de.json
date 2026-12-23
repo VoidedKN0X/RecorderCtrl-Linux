@@ -256,5 +256,6 @@
 "{n} bookmark": "{n} Lesezeichen",
 "{n} bookmarks": "{n} Lesezeichen",
 "{n} recording": "{n} Aufnahme",
-"{n} recordings": "{n} Aufnahmen"
+"{n} recordings": "{n} Aufnahmen",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, deshalb bleibt die App-Sperre an. Versuche es noch einmal."
 }

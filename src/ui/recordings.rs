@@ -227,7 +227,7 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
     // Easter egg: a recording of exactly 4:20 or 13:37 gets a wink.
     let wink = if r.duration_ms / 1000 == 260 || r.duration_ms / 1000 == 817 { " 😉" } else { "" };
     let meta = format!("{} · {}{wink} · {}", when_text(r.created_at), format_duration(r.duration_ms, false), size_text(r.size_bytes));
-    text.append(&gtk::Label::builder().label(&meta).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label"]).build());
+    text.append(&gtk::Label::builder().label(&meta).xalign(0.0).wrap(true).css_classes(["mono", "dim-label"]).build());
     top.append(&text);
     if has_transcript {
         let i = icon("recorderctrl-subtitles-symbolic", 18, &["dim-label"]);

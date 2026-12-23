@@ -279,7 +279,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
             }
             warnings.set_visible(warnings.first_child().is_some());
             let elapsed = st.elapsed();
-            time.set_label(&format_duration(elapsed, true));
+            set_time(&time, &format_duration(elapsed, true));
             status.set_label(match st.status {
                 Status::Recording => t("Recording now"),
                 Status::Paused if st.paused_for_call => t("Paused for a call"),
@@ -405,5 +405,21 @@ fn set_big_button(b: &gtk::Button, icon_name: &str, text: &str) {
     }
     if let Some(l) = c.last_child().and_then(|w| w.downcast::<gtk::Label>().ok()) {
         l.set_label(text);
+    }
+}
+
+/// Shows the time, smaller when it would touch the ring: from an hour on, or with large text.
+fn set_time(label: &gtk::Label, text: &str) {
+    const ROOM: f64 = 162.0;
+    let longer = label.text().chars().count() != text.chars().count();
+    label.set_label(text);
+    if longer {
+        label.set_attributes(None);
+        let width = label.measure(gtk::Orientation::Horizontal, -1).1 as f64;
+        if width > ROOM {
+            let attrs = gtk::pango::AttrList::new();
+            attrs.insert(gtk::pango::AttrFloat::new_scale(ROOM / width));
+            label.set_attributes(Some(&attrs));
+        }
     }
 }

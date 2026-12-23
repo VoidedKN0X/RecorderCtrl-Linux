@@ -14,9 +14,10 @@ pub fn format_duration(ms: i64, tenths: bool) -> String {
     if tenths { format!("{base}.{}", (total % 1000) / 100) } else { base }
 }
 
-/// "1.2 MB".
+/// "1.2 MB", with the language's decimal comma (musl has no locale numbers of its own).
 pub fn size_text(bytes: i64) -> String {
-    glib::format_size(bytes.max(0) as u64).to_string()
+    let s = glib::format_size(bytes.max(0) as u64);
+    if lang() == "en" { s.to_string() } else { s.replace('.', ",") }
 }
 
 fn month(m: i32) -> &'static str {
