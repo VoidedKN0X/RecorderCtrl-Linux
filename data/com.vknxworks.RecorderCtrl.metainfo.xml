@@ -92,6 +92,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.14" date="2026-12-24">
+      <description>
+        <p>"Forgot PIN?" says exactly what is erased and asks twice, after your phone's password. After wrong PINs, a wait that is over no longer starts again when you open RecorderCtrl again. If the phone's keyring doesn't answer, RecorderCtrl says so instead of counting your PIN as wrong. Dutch, French and German texts in the app store and the launcher.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.14</url>
+    </release>
     <release version="1.0.13" date="2026-12-23">
       <description>
         <p>New: correct a transcript. Tap the pencil, then a line, to listen to it, change it or remove it. The corrected text is used for search and in the exported files.</p>

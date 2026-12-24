@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.14 (2026-12-24)
+
+"Forgot PIN?" says exactly what is erased and asks twice, after your phone's password. After wrong PINs, a wait that is over no longer starts again when you open RecorderCtrl again. If the phone's keyring doesn't answer, RecorderCtrl says so instead of counting your PIN as wrong. Dutch, French and German texts in the app store and the launcher.
+
 ## v1.0.13 (2026-12-23)
 
 New: correct a transcript. Tap the pencil, then a line, to listen to it, change it or remove it. The corrected text is used for search and in the exported files.
