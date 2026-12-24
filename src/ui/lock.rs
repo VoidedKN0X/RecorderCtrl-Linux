@@ -183,6 +183,15 @@ fn close_page(nav: &adw::NavigationView, page: &adw::NavigationPage) {
     }
 }
 
+/// Why the PIN didn't open the lock.
+fn refused(r: PinResult) -> &'static str {
+    match r {
+        PinResult::NoKeyring => t("This phone's keyring didn't answer, so the PIN couldn't be checked. Try again."),
+        PinResult::KeyGone => t("What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over."),
+        _ => t("Wrong PIN"),
+    }
+}
+
 /// The lock screen over the whole window, until the PIN or a fingerprint unlocks it.
 pub fn lock_screen(win: &Window) {
     let page_cell: Rc<RefCell<Option<adw::NavigationPage>>> = Rc::new(RefCell::new(None));
@@ -207,10 +216,10 @@ pub fn lock_screen(win: &Window) {
             rt::spawn_local(async move {
                 match rt::run(lock::unlock_with_pin(pin)).await {
                     PinResult::Ok => done(),
-                    _ => {
+                    r => {
                         p2.clear();
                         p2.set_enabled(true);
-                        p2.set_message(t("Wrong PIN"), true);
+                        p2.set_message(refused(r), true);
                         if lock::lockout_remaining() > 0 {
                             lockout_ticker(&p2);
                         }
@@ -258,27 +267,35 @@ pub fn lock_screen(win: &Window) {
 /// its settings are reset and the app lock is turned off. Copies saved to Recordings stay.
 fn forgot(win: &Window) {
     let w = win.clone();
-    confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. RecorderCtrl will delete all recordings kept in the app, reset its settings and turn the app lock off. Copies you saved to the Recordings folder are not deleted."), t("Reset the app lock"), true, move || {
+    confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, RecorderCtrl erases:\n\n• every recording kept in the app, with its transcript\n• RecorderCtrl's settings\n\nCopies you saved to the Recordings folder and downloaded speech models stay. You'll confirm with your phone's password first."), t("Continue"), true, move || {
         let w2 = w.clone();
-        if crate::rec::recorder::state().active() {
-            crate::rec::recorder::finish(false);
-        }
-        crate::rec::player::stop();
-        crate::stt::transcribe::cancel();
-        rt::spawn_local(async move {
-            // Written down first, then the data, the lock last: cut off halfway, it is finished at the
-            // next start.
-            if !rt::run(crate::data::reset::run()).await {
-                w2.toast(t("Couldn't delete everything, so the app lock stays on. Try again."));
-                return;
-            }
-            let s = crate::data::settings::load();
-            crate::theme::apply(&s.theme);
-            crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);
-            crate::stt::auto::apply();
-            lock::unlocked();
-            crate::events::emit(crate::events::Event::Settings);
-            w2.show_main();
+        confirm(w.widget(), t("Erase it for good?"), t("This can't be undone. RecorderCtrl then opens empty, with the app lock off."), t("Erase everything"), true, move || {
+            let w3 = w2.clone();
+            rt::spawn_local(async move {
+                // Only the phone's owner may reset it: the phone's own password, through its polkit prompt.
+                if !crate::data::guard::phone_password().await {
+                    w3.toast(t("Couldn't confirm it's you"));
+                    return;
+                }
+                if crate::rec::recorder::state().active() {
+                    crate::rec::recorder::finish(false);
+                }
+                crate::rec::player::stop();
+                crate::stt::transcribe::cancel();
+                // Written down first, then the data, the lock last: cut off halfway, it is finished at the
+                // next start.
+                if !rt::run(crate::data::reset::run()).await {
+                    w3.toast(t("Couldn't delete everything, so the app lock stays on. Try again."));
+                    return;
+                }
+                let s = crate::data::settings::load();
+                crate::theme::apply(&s.theme);
+                crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);
+                crate::stt::auto::apply();
+                lock::unlocked();
+                crate::events::emit(crate::events::Event::Settings);
+                w3.show_main();
+            });
         });
     });
 }
@@ -314,7 +331,7 @@ fn flow_page(win: &Window, title: &str, intro: String, verify_current: bool, ver
                         } else {
                             p2.set_enabled(true);
                             p2.clear();
-                            p2.set_message(t("Couldn't save the PIN. Try again."), true);
+                            p2.set_message(if verify_only { t("This phone's keyring didn't answer, so the lock is still on. Try again.") } else { t("Couldn't save the PIN. Try again.") }, true);
                         }
                     });
                 }
@@ -335,7 +352,7 @@ fn flow_page(win: &Window, title: &str, intro: String, verify_current: bool, ver
                                 p2.set_message(&intro, false);
                             }
                         } else {
-                            p2.set_message(t("Wrong PIN"), true);
+                            p2.set_message(refused(r), true);
                             if lock::lockout_remaining() > 0 {
                                 lockout_ticker(&p2);
                             }
@@ -391,7 +408,6 @@ pub fn change(win: &Window) {
 
 pub fn disable(win: &Window) {
     flow_page(win, t("Turn off app lock"), t("Enter your app PIN to turn the lock off.").into(), true, true, Rc::new(|_pin| Box::pin(async move {
-        rt::run(lock::disable()).await;
-        true
+        rt::run(lock::disable()).await
     })));
 }

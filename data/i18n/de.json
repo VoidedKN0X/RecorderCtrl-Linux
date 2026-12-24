@@ -158,7 +158,6 @@
 "Replace them with the ones in a RecorderCtrl settings file": "Durch die aus einer RecorderCtrl-Einstellungsdatei ersetzen",
 "Replace your settings?": "Deine Einstellungen ersetzen?",
 "Report a bug": "Fehler melden",
-"Reset the app lock": "App-Sperre zurücksetzen",
 "Resume": "Fortsetzen",
 "Run in the background": "Im Hintergrund ausführen",
 "Save": "Speichern",
@@ -196,7 +195,6 @@
 "That isn't a RecorderCtrl settings file. Nothing was changed.": "Das ist keine RecorderCtrl-Einstellungsdatei. Nichts wurde geändert.",
 "That isn't a whisper.cpp model. Pick a ggml .bin file; GGUF, ONNX and other formats don't work.": "Das ist kein whisper.cpp-Modell. Wähle eine ggml-.bin-Datei; GGUF, ONNX und andere Formate funktionieren nicht.",
 "That's a ggml file, but not a whisper speech model.": "Das ist eine ggml-Datei, aber kein Whisper-Sprachmodell.",
-"The PIN can't be recovered. RecorderCtrl will delete all recordings kept in the app, reset its settings and turn the app lock off. Copies you saved to the Recordings folder are not deleted.": "Die PIN kann nicht wiederhergestellt werden. RecorderCtrl löscht alle in der App gespeicherten Aufnahmen, setzt seine Einstellungen zurück und schaltet die App-Sperre aus. Kopien, die du im Ordner Recordings gespeichert hast, werden nicht gelöscht.",
 "The PINs didn't match. Start again.": "Die PINs stimmen nicht überein. Fang noch einmal an.",
 "The phone picks, as before": "Das Smartphone wählt, wie bisher",
 "The phone's normal recording sound": "Der normale Aufnahmeklang des Smartphones",
@@ -266,5 +264,14 @@
 "The time of the line stays. Leave it empty to remove the line.": "Die Zeit der Zeile bleibt. Leer lassen, um die Zeile zu entfernen.",
 "Couldn't save the correction. Nothing was changed.": "Die Korrektur konnte nicht gespeichert werden. Es wurde nichts geändert.",
 "You corrected lines of this transcript. Transcribing again replaces them.": "Du hast Zeilen dieses Transkripts korrigiert. Eine neue Transkription ersetzt sie.",
-"Done": "Fertig"
+"Done": "Fertig",
+"Continue": "Weiter",
+"Erase it for good?": "Endgültig löschen?",
+"Erase everything": "Alles löschen",
+"Couldn't confirm it's you": "Es ließ sich nicht bestätigen, dass du es bist",
+"This can't be undone. RecorderCtrl then opens empty, with the app lock off.": "Das lässt sich nicht rückgängig machen. RecorderCtrl öffnet sich danach leer, mit ausgeschalteter App-Sperre.",
+"The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, RecorderCtrl erases:\n\n• every recording kept in the app, with its transcript\n• RecorderCtrl's settings\n\nCopies you saved to the Recordings folder and downloaded speech models stay. You'll confirm with your phone's password first.": "Die PIN lässt sich nicht wiederherstellen. Die App-Sperre kann nur zusammen mit allem verschwinden, was sie schützt. Auf diesem Smartphone löscht RecorderCtrl:\n\n• jede in der App gespeicherte Aufnahme mit ihrer Abschrift\n• die Einstellungen von RecorderCtrl\n\nKopien, die du im Ordner Recordings gespeichert hast, und heruntergeladene Sprachmodelle bleiben. Du bestätigst zuerst mit dem Passwort deines Smartphones.",
+"This phone's keyring didn't answer, so the PIN couldn't be checked. Try again.": "Der Schlüsselbund dieses Telefons hat nicht geantwortet, daher konnte die PIN nicht geprüft werden. Versuche es erneut.",
+"This phone's keyring didn't answer, so the lock is still on. Try again.": "Der Schlüsselbund dieses Telefons hat nicht geantwortet, daher ist die Sperre noch an. Versuche es erneut.",
+"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Was dieses Telefon zum Prüfen deiner PIN aufbewahrt hat, ist weg, daher kann keine PIN mehr geprüft werden. Deine PIN ist nicht falsch. Mit „PIN vergessen?“ fängst du neu an."
 }

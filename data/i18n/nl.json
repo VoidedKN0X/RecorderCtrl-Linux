@@ -158,7 +158,6 @@
 "Replace them with the ones in a RecorderCtrl settings file": "Vervang ze door die uit een instellingenbestand van RecorderCtrl",
 "Replace your settings?": "Je instellingen vervangen?",
 "Report a bug": "Meld een fout",
-"Reset the app lock": "App-vergrendeling resetten",
 "Resume": "Hervatten",
 "Run in the background": "Op de achtergrond draaien",
 "Save": "Bewaren",
@@ -196,7 +195,6 @@
 "That isn't a RecorderCtrl settings file. Nothing was changed.": "Dat is geen instellingenbestand van RecorderCtrl. Er is niets veranderd.",
 "That isn't a whisper.cpp model. Pick a ggml .bin file; GGUF, ONNX and other formats don't work.": "Dat is geen whisper.cpp-model. Kies een ggml-.bin-bestand; GGUF, ONNX en andere formaten werken niet.",
 "That's a ggml file, but not a whisper speech model.": "Dat is een ggml-bestand, maar geen whisper-spraakmodel.",
-"The PIN can't be recovered. RecorderCtrl will delete all recordings kept in the app, reset its settings and turn the app lock off. Copies you saved to the Recordings folder are not deleted.": "De pincode kan niet hersteld worden. RecorderCtrl verwijdert alle opnames in de app, zet zijn instellingen terug en zet de app-vergrendeling uit. Kopieën die je in de map Recordings bewaarde, worden niet verwijderd.",
 "The PINs didn't match. Start again.": "De pincodes kwamen niet overeen. Begin opnieuw.",
 "The phone picks, as before": "De telefoon kiest, zoals vroeger",
 "The phone's normal recording sound": "Het gewone opnamegeluid van de telefoon",
@@ -266,5 +264,14 @@
 "The time of the line stays. Leave it empty to remove the line.": "De tijd van de regel blijft. Laat leeg om de regel te verwijderen.",
 "Couldn't save the correction. Nothing was changed.": "De verbetering kon niet bewaard worden. Er is niets veranderd.",
 "You corrected lines of this transcript. Transcribing again replaces them.": "Je hebt regels van deze transcriptie verbeterd. Opnieuw transcriberen vervangt ze.",
-"Done": "Klaar"
+"Done": "Klaar",
+"Continue": "Doorgaan",
+"Erase it for good?": "Definitief wissen?",
+"Erase everything": "Alles wissen",
+"Couldn't confirm it's you": "Kon niet bevestigen dat jij het bent",
+"This can't be undone. RecorderCtrl then opens empty, with the app lock off.": "Dit kan niet ongedaan gemaakt worden. RecorderCtrl opent daarna leeg, met de app-vergrendeling uit.",
+"The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, RecorderCtrl erases:\n\n• every recording kept in the app, with its transcript\n• RecorderCtrl's settings\n\nCopies you saved to the Recordings folder and downloaded speech models stay. You'll confirm with your phone's password first.": "De pincode kan niet worden hersteld. De app-vergrendeling kan alleen weg samen met alles wat ze beschermt. Op deze telefoon wist RecorderCtrl:\n\n• elke opname in de app, met haar transcriptie\n• de instellingen van RecorderCtrl\n\nKopieën die je in de map Recordings bewaarde en gedownloade spraakmodellen blijven. Je bevestigt eerst met het wachtwoord van je telefoon.",
+"This phone's keyring didn't answer, so the PIN couldn't be checked. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de pincode kon niet worden gecontroleerd. Probeer het opnieuw.",
+"This phone's keyring didn't answer, so the lock is still on. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de vergrendeling staat nog aan. Probeer het opnieuw.",
+"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Wat deze telefoon bewaarde om je pincode mee te controleren is weg, dus geen enkele pincode kan nog worden gecontroleerd. Je pincode is niet fout. Met \"Pincode vergeten?\" begin je opnieuw."
 }
