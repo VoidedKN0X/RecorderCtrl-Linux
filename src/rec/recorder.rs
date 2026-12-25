@@ -6,11 +6,18 @@
 //!
 //! The file is written as `rec_<millis>.<ext>.part` and gets its real name when it's saved. An
 //! .m4a is written in fragments, so even a recording cut off by a crash or power loss can be read.
+//!
+//! The phone's sound service can stop answering (restarted, or stuck), and a call that reaches it then waits for as
+//! long as it likes. So no such call is made on the main thread, and stopping doesn't wait for one: what was
+//! recorded up to then is saved.
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::time::Instant;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::Sender;
+use std::time::{Duration, Instant};
 
 use gst::prelude::*;
 use gtk::{gio, glib};
@@ -42,12 +49,14 @@ pub struct RecState {
     pub paused_for_call: bool,
     /// The microphone chosen in Settings isn't connected, so the phone's own choice is used.
     pub mic_fallback: bool,
+    /// Nothing has come from the microphone for a while (the phone's sound service doesn't answer).
+    pub no_sound: bool,
     pub created_at: i64,
 }
 
 impl Default for RecState {
     fn default() -> Self {
-        RecState { status: Status::Idle, accumulated_ms: 0, running_since: None, part: None, bookmarks: vec![], paused_for_call: false, mic_fallback: false, created_at: 0 }
+        RecState { status: Status::Idle, accumulated_ms: 0, running_since: None, part: None, bookmarks: vec![], paused_for_call: false, mic_fallback: false, no_sound: false, created_at: 0 }
     }
 }
 
@@ -71,10 +80,18 @@ pub enum SaveResult {
 pub const LEVELS: usize = 120;
 const MAX_BOOKMARKS: usize = 500;
 const NOTICE: &str = "recording";
+/// Without any sound for this long, the screen and the notification say so.
+const NO_SOUND: Duration = Duration::from_secs(6);
 
 struct Rec {
     state: RecState,
     pipeline: Option<gst::Pipeline>,
+    /// Pauses (false) and resumes (true) the pipeline, in order, on a thread of its own.
+    run: Option<Sender<bool>>,
+    /// Set when this recording has ended, for a start that is still waiting.
+    over: Arc<AtomicBool>,
+    last_sound: Instant,
+    sound_timer: Option<glib::SourceId>,
     bus_watch: Option<gst::bus::BusWatchGuard>,
     levels: VecDeque<f32>,
     result: Option<SaveResult>,
@@ -84,7 +101,7 @@ struct Rec {
 }
 
 thread_local! {
-    static REC: RefCell<Rec> = RefCell::new(Rec { state: RecState::default(), pipeline: None, bus_watch: None, levels: VecDeque::new(), result: None, call_timer: None, on_saved: vec![] });
+    static REC: RefCell<Rec> = RefCell::new(Rec { state: RecState::default(), pipeline: None, run: None, over: Arc::default(), last_sound: Instant::now(), sound_timer: None, bus_watch: None, levels: VecDeque::new(), result: None, call_timer: None, on_saved: vec![] });
 }
 
 pub fn state() -> RecState {
@@ -262,7 +279,8 @@ fn build(part: &std::path::Path, s: &settings::Settings, pick: MicPick) -> Resul
     }
     // Straight to the file: by default the sink keeps back up to 64 KB, 8 seconds of Opus, and a
     // recording cut off by a crash lost that (a short one was empty).
-    chain.push(gst::ElementFactory::make("filesink").property_from_str("buffer-mode", "unbuffered").property("location", part.to_string_lossy().to_string()).build().map_err(|_| ())?);
+    // (async: false, or a paused recording never got its end and lost its last second.)
+    chain.push(gst::ElementFactory::make("filesink").name("file").property("async", false).property_from_str("buffer-mode", "unbuffered").property("location", part.to_string_lossy().to_string()).build().map_err(|_| ())?);
     pipeline.add_many(&chain).map_err(|_| ())?;
     gst::Element::link_many(&chain).map_err(|_| ())?;
     Ok(pipeline)
@@ -277,30 +295,142 @@ pub fn start() {
     let s = settings::load();
     let created_at = crate::data::paths::now_ms();
     let part = recordings::new_part_file(s.quality.ext(), created_at);
-    let pick = if crate::hook!("RECORDERCTRL_TEST_SOURCE").ok().is_some() { MicPick { element: None, bluetooth: false, fallback: false, processed: false } } else { pick(s.mic, s.source) };
-    let fallback = pick.fallback;
-    let pipeline = match build(&part, &s, pick) {
-        Ok(p) => p,
-        Err(_) => return failed(&part),
-    };
-    let bus = pipeline.bus().unwrap();
-    let watch = bus.add_watch_local(move |_, msg| {
-        on_message(msg);
-        glib::ControlFlow::Continue
+    let over = Arc::new(AtomicBool::new(false));
+    REC.with(|r| {
+        let mut r = r.borrow_mut();
+        r.over = over.clone();
+        r.last_sound = Instant::now();
+        r.levels.clear();
     });
-    if pipeline.set_state(gst::State::Playing).is_err() {
-        let _ = pipeline.set_state(gst::State::Null);
-        return failed(&part);
+    set_state(RecState { status: Status::Recording, running_since: Some(Instant::now()), part: Some(part.clone()), created_at, ..RecState::default() });
+    watch_sound();
+    if s.pause_on_call {
+        watch_calls();
+    }
+    let (p2, o2) = (part.clone(), over.clone());
+    crate::rt::spawn(
+        move || {
+            let pick = if crate::hook!("RECORDERCTRL_TEST_SOURCE").ok().is_some() { MicPick { element: None, bluetooth: false, fallback: false, processed: false } } else { pick(s.mic, s.source) };
+            let fallback = pick.fallback;
+            let pipeline = build(&p2, &s, pick)?;
+            if o2.load(Ordering::SeqCst) || pipeline.set_state(gst::State::Playing).is_err() {
+                let _ = pipeline.set_state(gst::State::Null);
+                return Err(());
+            }
+            #[cfg(feature = "testhooks")]
+            if let Some(n) = std::env::var("RECORDERCTRL_TEST_DEAF").ok().and_then(|n| n.parse().ok()) {
+                // For checks on a device: the source hangs after n seconds, as a silent sound service does.
+                let t = Instant::now();
+                if let Some(pad) = pipeline.by_name("src").and_then(|e| e.static_pad("src")) {
+                    pad.add_probe(gst::PadProbeType::BUFFER, move |_, _| {
+                        while t.elapsed() > Duration::from_secs(n) {
+                            std::thread::sleep(Duration::from_millis(50));
+                        }
+                        gst::PadProbeReturn::Ok
+                    });
+                }
+            }
+            Ok((pipeline, fallback))
+        },
+        move |started| {
+            if over.load(Ordering::SeqCst) {
+                // Stopped before the sound service answered: there is nothing to keep.
+                if let Ok((p, _)) = started {
+                    let_go(p);
+                }
+                let _ = std::fs::remove_file(&part);
+                return;
+            }
+            match started {
+                Ok((p, fallback)) => started_with(p, fallback),
+                Err(()) => {
+                    forget_pipeline();
+                    failed(&part);
+                    set_state(RecState::default());
+                }
+            }
+        },
+    );
+}
+
+/// The pipeline runs: its messages, Pause and Resume from now on.
+fn started_with(pipeline: gst::Pipeline, fallback: bool) {
+    let watch = pipeline.bus().and_then(|b| {
+        b.add_watch_local(move |_, msg| {
+            on_message(msg);
+            glib::ControlFlow::Continue
+        })
+        .ok()
+    });
+    let (tx, rx) = std::sync::mpsc::channel::<bool>();
+    let p = pipeline.clone();
+    std::thread::spawn(move || {
+        while let Ok(on) = rx.recv() {
+            if p.set_state(if on { gst::State::Playing } else { gst::State::Paused }).is_err() {
+                gst::element_error!(p, gst::CoreError::StateChange, ("can't pause or go on"));
+            }
+        }
+    });
+    let mut s = state();
+    if s.status == Status::Paused {
+        let _ = tx.send(false);
     }
     REC.with(|r| {
         let mut r = r.borrow_mut();
         r.pipeline = Some(pipeline);
-        r.bus_watch = watch.ok();
-        r.levels.clear();
+        r.run = Some(tx);
+        r.bus_watch = watch;
     });
-    set_state(RecState { status: Status::Recording, accumulated_ms: 0, running_since: Some(Instant::now()), part: Some(part), bookmarks: vec![], paused_for_call: false, mic_fallback: fallback, created_at });
-    if s.pause_on_call {
-        watch_calls();
+    if fallback {
+        s.mic_fallback = true;
+        set_state(s);
+    }
+}
+
+/// Ends [p] for good without waiting for the sound service.
+fn let_go(p: gst::Pipeline) {
+    std::thread::spawn(move || {
+        if let Some(src) = p.by_name("src") {
+            src.set_locked_state(false);
+        }
+        let _ = p.set_state(gst::State::Null);
+    });
+}
+
+/// Says so when nothing comes from the microphone while recording, and when it does again.
+fn watch_sound() {
+    let id = glib::timeout_add_local(Duration::from_secs(2), || {
+        let mut s = state();
+        let quiet = s.status == Status::Recording && REC.with(|r| r.borrow().last_sound.elapsed()) >= NO_SOUND;
+        if s.status == Status::Recording && s.no_sound != quiet {
+            s.no_sound = quiet;
+            set_state(s);
+        }
+        glib::ControlFlow::Continue
+    });
+    if let Some(old) = REC.with(|r| r.borrow_mut().sound_timer.replace(id)) {
+        old.remove();
+    }
+}
+
+/// Takes the pipeline out of use; it's stopped on another thread.
+fn forget_pipeline() {
+    stop_watching_calls();
+    let (pipeline, watch, run, timer) = REC.with(|r| {
+        let mut r = r.borrow_mut();
+        r.over.store(true, Ordering::SeqCst);
+        (r.pipeline.take(), r.bus_watch.take(), r.run.take(), r.sound_timer.take())
+    });
+    if let Some(t) = timer {
+        t.remove();
+    }
+    drop((watch, run));
+    if let Some(p) = pipeline {
+        // Nothing more goes to the file, whatever the sound service still sends.
+        if let Some(pad) = p.by_name("file").and_then(|e| e.static_pad("sink")) {
+            pad.add_probe(gst::PadProbeType::BUFFER | gst::PadProbeType::BUFFER_LIST, |_, _| gst::PadProbeReturn::Drop);
+        }
+        let_go(p);
     }
 }
 
@@ -323,6 +453,7 @@ fn on_message(msg: &gst::Message) {
             let level = ((peak + 60.0) / 60.0).clamp(0.0, 1.0) as f32;
             REC.with(|r| {
                 let mut r = r.borrow_mut();
+                r.last_sound = Instant::now();
                 if r.state.status != Status::Recording {
                     return;
                 }
@@ -349,16 +480,22 @@ fn on_message(msg: &gst::Message) {
     }
 }
 
+/// Pause or go on. (Before the pipeline is there, [started_with] looks at the state.)
+fn run(on: bool) {
+    REC.with(|r| {
+        if let Some(tx) = &r.borrow().run {
+            let _ = tx.send(on);
+        }
+    });
+}
+
 pub fn pause() {
     let s = state();
     if s.status != Status::Recording {
         return;
     }
-    let ok = REC.with(|r| r.borrow().pipeline.as_ref().map(|p| p.set_state(gst::State::Paused).is_ok()).unwrap_or(false));
-    if !ok {
-        return;
-    }
-    set_state(RecState { status: Status::Paused, accumulated_ms: s.elapsed(), running_since: None, paused_for_call: false, ..s });
+    run(false);
+    set_state(RecState { status: Status::Paused, accumulated_ms: s.elapsed(), running_since: None, paused_for_call: false, no_sound: false, ..s });
 }
 
 pub fn resume() {
@@ -366,10 +503,8 @@ pub fn resume() {
     if s.status != Status::Paused {
         return;
     }
-    let ok = REC.with(|r| r.borrow().pipeline.as_ref().map(|p| p.set_state(gst::State::Playing).is_ok()).unwrap_or(false));
-    if !ok {
-        return;
-    }
+    run(true);
+    REC.with(|r| r.borrow_mut().last_sound = Instant::now());
     set_state(RecState { status: Status::Recording, running_since: Some(Instant::now()), paused_for_call: false, ..s });
 }
 
@@ -407,19 +542,9 @@ pub fn finish(save: bool) {
         end_pipeline();
         return;
     };
-    // The end of the stream lets the muxer finish the file. A paused recording stays paused: the
-    // microphone is held still and the end is sent from just after it.
-    if was_paused {
-        if let Some(src) = p.by_name("src") {
-            src.set_locked_state(true);
-            let _ = p.set_state(gst::State::Playing);
-            if let Some(peer) = src.static_pad("src").and_then(|pad| pad.peer()) {
-                peer.send_event(gst::event::Eos::new());
-            }
-        }
-    } else {
-        p.send_event(gst::event::Eos::new());
-    }
+    // The end of the stream lets the muxer finish the file. It's sent from just after the microphone, which may
+    // not answer; a paused one is held still. On another thread: the sound service may hold this too.
+    std::thread::spawn(move || end_stream(&p, was_paused));
     let id = glib::timeout_add_local_once(std::time::Duration::from_secs(5), || {
         EOS_TIMER.with(|t| t.replace(None));
         end_pipeline();
@@ -427,22 +552,23 @@ pub fn finish(save: bool) {
     EOS_TIMER.with(|t| t.replace(Some(id)));
 }
 
+fn end_stream(p: &gst::Pipeline, was_paused: bool) {
+    let Some(src) = p.by_name("src") else { return };
+    if was_paused {
+        src.set_locked_state(true);
+        let _ = p.set_state(gst::State::Playing);
+    }
+    if let Some(peer) = src.static_pad("src").and_then(|pad| pad.peer()) {
+        peer.send_event(gst::event::Eos::new());
+    }
+}
+
 /// The pipeline ended (or never will): the file is saved or deleted.
 fn end_pipeline() {
     if let Some(id) = EOS_TIMER.with(|t| t.borrow_mut().take()) {
         id.remove();
     }
-    let (pipeline, watch) = REC.with(|r| {
-        let mut r = r.borrow_mut();
-        (r.pipeline.take(), r.bus_watch.take())
-    });
-    drop(watch);
-    if let Some(p) = pipeline {
-        if let Some(src) = p.by_name("src") {
-            src.set_locked_state(false);
-        }
-        let _ = p.set_state(gst::State::Null);
-    }
+    forget_pipeline();
     let s = state();
     if s.status != Status::Saving {
         return;
@@ -544,6 +670,8 @@ fn notify_state() {
         t("Paused for a call")
     } else if paused {
         t("Recording paused")
+    } else if s.no_sound {
+        t("No sound is coming in")
     } else {
         t("Recording now")
     };
@@ -574,6 +702,49 @@ fn notify_state() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The sound service stops answering in the middle (the source's thread hangs): the end still comes at once and
+    /// the file holds what was recorded; stopping the pipeline itself waits, and nobody waits for that.
+    #[test]
+    fn stopping_doesnt_need_the_sound_service() {
+        gst::init().unwrap();
+        unsafe { std::env::set_var("RECORDERCTRL_TEST_SOURCE", "sine") };
+        let dir = std::env::temp_dir().join(format!("rc-deaf-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (q, paused) in [(Quality::Standard, false), (Quality::Opus, false), (Quality::Lossless, false), (Quality::Standard, true)] {
+            let s = settings::Settings { quality: q, ..Default::default() };
+            let part = dir.join(format!("r{paused}.{}.part", q.ext()));
+            let p = build(&part, &s, MicPick { element: None, bluetooth: false, fallback: false, processed: false }).unwrap();
+            let hang = Arc::new(AtomicBool::new(false));
+            let h = hang.clone();
+            p.by_name("src").unwrap().static_pad("src").unwrap().add_probe(gst::PadProbeType::BUFFER, move |_, _| {
+                while h.load(Ordering::SeqCst) {
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                gst::PadProbeReturn::Ok
+            });
+            p.set_state(gst::State::Playing).unwrap();
+            std::thread::sleep(Duration::from_millis(2500));
+            if paused {
+                p.set_state(gst::State::Paused).unwrap();
+            }
+            hang.store(true, Ordering::SeqCst);
+            std::thread::sleep(Duration::from_millis(200));
+            let asked = Instant::now();
+            let p2 = p.clone();
+            std::thread::spawn(move || end_stream(&p2, paused));
+            let m = p.bus().unwrap().timed_pop_filtered(gst::ClockTime::from_seconds(5), &[gst::MessageType::Eos, gst::MessageType::Error]);
+            assert!(matches!(m.as_ref().map(|m| m.view()), Some(gst::MessageView::Eos(_))), "{q:?} {paused}: {m:?}");
+            let_go(p);
+            assert!(asked.elapsed() < Duration::from_secs(2), "{q:?} {paused}: {:?}", asked.elapsed());
+            let f = dir.join(format!("r{paused}.{}", q.ext()));
+            std::fs::rename(&part, &f).unwrap();
+            let d = crate::rec::media::duration_ms(&f);
+            assert!((2000..=3000).contains(&d), "{q:?} {paused}: {d}");
+            hang.store(false, Ordering::SeqCst);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// Records a test tone for 1.5 s, pauses 1.5 s, records 1.5 s more: the file is 3 s long.
     #[test]

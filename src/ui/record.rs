@@ -277,10 +277,14 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
             if st.active() && st.mic_fallback {
                 warnings.append(&warning_card("microphone-disabled-symbolic", &f("{mic} isn't connected, so this recording uses the phone's own choice of microphone.", &[("mic", &mic_label(s.mic))])));
             }
+            if st.active() && st.no_sound {
+                warnings.append(&warning_card("microphone-disabled-symbolic", t("This phone's sound service isn't sending any sound, so nothing is being recorded now. What was recorded before is kept when you stop.")));
+            }
             warnings.set_visible(warnings.first_child().is_some());
             let elapsed = st.elapsed();
             set_time(&time, &format_duration(elapsed, true));
             status.set_label(match st.status {
+                Status::Recording if st.no_sound => t("No sound is coming in"),
                 Status::Recording => t("Recording now"),
                 Status::Paused if st.paused_for_call => t("Paused for a call"),
                 Status::Paused => t("Paused"),

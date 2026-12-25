@@ -1,4 +1,7 @@
 {
+"No sound is coming in": "Es kommt kein Ton an",
+"This phone's sound service isn't sending any sound, so nothing is being recorded now. What was recorded before is kept when you stop.": "Der Tondienst dieses Telefons liefert keinen Ton, daher wird gerade nichts aufgenommen. Was schon aufgenommen ist, bleibt erhalten, wenn du stoppst.",
+"This phone's sound service doesn't answer, so this can't be played now.": "Der Tondienst dieses Telefons antwortet nicht, daher kann das gerade nicht abgespielt werden.",
 "\"{name}\" is deleted from RecorderCtrl. Copies you saved or shared are not affected.": "„{name}“ wird aus RecorderCtrl gelöscht. Gespeicherte oder geteilte Kopien sind nicht betroffen.",
 "1 second earlier": "1 Sekunde früher",
 "1 second later": "1 Sekunde später",

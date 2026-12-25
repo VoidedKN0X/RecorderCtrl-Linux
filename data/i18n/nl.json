@@ -1,4 +1,7 @@
 {
+"No sound is coming in": "Er komt geen geluid binnen",
+"This phone's sound service isn't sending any sound, so nothing is being recorded now. What was recorded before is kept when you stop.": "De geluidsdienst van deze telefoon stuurt geen geluid, dus er wordt nu niets opgenomen. Wat al opgenomen was, blijft bewaard als je stopt.",
+"This phone's sound service doesn't answer, so this can't be played now.": "De geluidsdienst van deze telefoon antwoordt niet, dus dit kan nu niet afgespeeld worden.",
 "\"{name}\" is deleted from RecorderCtrl. Copies you saved or shared are not affected.": "\"{name}\" wordt uit RecorderCtrl verwijderd. Kopieën die je bewaarde of deelde, blijven bestaan.",
 "1 second earlier": "1 seconde vroeger",
 "1 second later": "1 seconde later",
