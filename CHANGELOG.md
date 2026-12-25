@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.16 (2026-12-25)
+
+Stopping a recording never waits for the phone's sound service any more. When that service stopped answering, "Stop and save" could hang, and the recording only came back at the next start. What was recorded up to then is now saved at once; this was seen with a test tone that stopped coming. A recording that you paused and then stopped took five seconds to save, and up to a second at its end could be missing; this was so in every earlier version. RecorderCtrl now says when no sound is coming in, and when a recording can't be played because the sound service doesn't answer. Pause and stop also work then. Not tried: a real microphone, and calls while recording.
+
 ## v1.0.15 (2026-12-25)
 
 Security: a damaged or missing file of the app lock no longer opens RecorderCtrl: the lock has a second copy of its file and also asks the phone's keyring. While the app is locked, open menus and windows are hidden too. A damaged list of recordings or damaged settings are kept as a copy and told once, and what can still be read stays; transcribing while charging is then off until you turn it on again. Names and bookmarks that were set aside because the keyring didn't answer come back after the PIN. What can't be saved is told. A new entry saved while the keyring is silent is encrypted as soon as it answers, while RecorderCtrl runs or as it closes. The keys on the PIN page stay in place while the text above them changes. "Forgot PIN?" only takes the lock off when every recording, copy and setting is gone. Tested only automatically: transcripts, a recordings folder that can't be read for a moment (names and bookmarks now stay), a full phone, and deleting that fails. Tested on a phone with test tones, not with the microphone or the fingerprint.
