@@ -19,6 +19,9 @@ mod app;
 mod data;
 mod events;
 mod i18n;
+// (Shared: each app uses the part it needs.)
+#[allow(dead_code)]
+mod intact;
 mod rec;
 mod rt;
 mod stt;
@@ -61,6 +64,8 @@ pub fn exe_path() -> String {
 fn main() -> glib::ExitCode {
     data::guard::harden_process();
     let _ = rt::rt();
+    // How the lock's file is, before anything is written.
+    data::lock::init();
     // "Forgot PIN?" that was cut off is finished before anything shows.
     if data::reset::pending() {
         rt::rt().block_on(data::reset::run());
@@ -68,14 +73,8 @@ fn main() -> glib::ExitCode {
     // The app lock's state in the keyring and in the app's files are brought in line, off the start
     // path (it asks the keyring). A lock that was taken off by deleting a file comes back on.
     std::thread::spawn(|| {
-        if data::lock::reconcile() {
-            gtk::glib::MainContext::default().invoke(|| {
-                match ui::window::Window::current() {
-                    Some(w) => w.show_lock(),
-                    None => data::lock::lock(),
-                }
-            });
-        }
+        let turned_on = data::lock::reconcile();
+        gtk::glib::MainContext::default().invoke(move || ui::lock::settled(turned_on));
     });
     let _ = gst::init();
     gio::resources_register_include!("recorderctrl.gresource").expect("bundled resources");
@@ -109,6 +108,11 @@ fn main() -> glib::ExitCode {
             events::send(events::Event::Recordings);
         });
         events::always(events::Event::Recordings, stt::auto::kick);
+        events::always(events::Event::Recordings, || {
+            if let Some(w) = ui::window::Window::current() {
+                ui::window::tell_unreadable(w.widget());
+            }
+        });
         events::always(events::Event::Transcribe, || {
             // How a transcription ended, once (TranscribeOutcomeToast).
             let Some(w) = ui::window::Window::current() else { return };

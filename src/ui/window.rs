@@ -8,6 +8,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 
+use crate::i18n::t;
 use crate::data::lock;
 
 /// Something to open once RecorderCtrl is unlocked.
@@ -110,7 +111,7 @@ impl Window {
         let toast = adw::Toast::new("");
         // Fewer characters a line when the text is large, or the message is measured wider than the
         // screen, too low for its lines, and the first and last line are cut off.
-        let chars = (34.0 * 98304.0 / gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()).max(98304) as f64) as i32;
+        let chars = (30.0 * 98304.0 / gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()).max(98304) as f64) as i32;
         let label = gtk::Label::builder().label(t).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(chars).justify(gtk::Justification::Center).build();
         toast.set_custom_title(Some(&label));
         toast.set_timeout(4);
@@ -150,8 +151,15 @@ impl Window {
         if lock::enabled() && lock::is_locked() {
             self.show_lock();
         }
+        tell_unreadable(&self.0.win);
         let w = self.clone();
         self.0.nav.connect_visible_page_notify(move |_| w.update_screen_on());
+        let w = self.clone();
+        crate::events::on(crate::events::Event::NotSaved, &self.0.win, move || {
+            // (Instead of a "Saved" that is on the screen already.)
+            w.0.toasts.dismiss_all();
+            w.toast(t("This couldn't be saved. Is this phone's storage full?"));
+        });
     }
 
     pub fn show_main(&self) {
@@ -198,4 +206,18 @@ impl Window {
             }
         }
     }
+}
+
+/// Says once what of the app's own files couldn't be read.
+/// Not behind the app lock: the note stays until it is unlocked (lock.rs asks again then).
+pub fn tell_unreadable(win: &adw::ApplicationWindow) {
+    if crate::ui::cover::shown(win) {
+        return;
+    }
+    crate::ui::unreadable::tell(win, &[
+        (crate::data::settings::path(), t("Settings: some are back to what they were at the start, and transcribing while charging is off. Check them.")),
+        (crate::data::recordings::index_path(), t("Recordings: all of them are still there, but some may have lost their name or bookmarks.")),
+        (crate::data::transcripts::unread_file(), t("Transcripts: one or more couldn't be read. Transcribe those recordings again.")),
+        (crate::data::lock::lost_file(), t("App lock: what it saved was damaged, so the lock is off now. Set a PIN again.")),
+    ]);
 }

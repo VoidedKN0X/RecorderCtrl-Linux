@@ -6,6 +6,7 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
+use crate::intact::{self, State};
 use crate::data::paths;
 
 /// How recordings are saved.
@@ -140,8 +141,23 @@ impl Default for Settings {
 
 static CACHE: Mutex<Option<Settings>> = Mutex::new(None);
 
-fn path() -> std::path::PathBuf {
+pub fn path() -> std::path::PathBuf {
     paths::config_dir().join("settings.json")
+}
+
+/// What can't be read is as it was at first, and what might have been turned off for your privacy stays off. A copy of the file as it
+/// was is kept (intact.rs).
+fn read_file() -> Settings {
+    let (mut s, state) = intact::load_checked::<Settings>(&path());
+    if state.suspect() {
+        s.auto_transcribe = false;
+        s.run_in_background = false;
+        s.name_in_controls = false;
+    }
+    if state == State::Damaged {
+        let _ = intact::write(&path(), &serde_json::to_vec_pretty(&s).unwrap_or_default());
+    }
+    s
 }
 
 pub fn load() -> Settings {
@@ -149,7 +165,7 @@ pub fn load() -> Settings {
     if let Some(s) = c.as_ref() {
         return s.clone();
     }
-    let mut s: Settings = std::fs::read(path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let mut s: Settings = read_file();
     if s.transcribe_language.is_empty() || s.transcribe_language.len() > 8 {
         s.transcribe_language = "auto".into();
     }
@@ -165,11 +181,15 @@ pub fn update(f: impl FnOnce(&mut Settings)) -> Settings {
     let mut s = load();
     f(&mut s);
     *CACHE.lock().unwrap() = Some(s.clone());
-    let _ = paths::write_atomic(&path(), &serde_json::to_vec_pretty(&s).unwrap_or_default());
+    let _ = intact::write(&path(), &serde_json::to_vec_pretty(&s).unwrap_or_default());
     s
 }
 
-/// Back to the defaults ("Forgot PIN?").
-pub fn reset() {
+/// Back to the defaults ("Forgot PIN?"). False: a copy of what they were is still there.
+pub fn reset() -> bool {
+    // (Also one that couldn't be read.)
+    let _ = std::fs::remove_file(path());
+    let all = intact::forget(&paths::config_dir());
     update(|s| *s = Settings::default());
+    all
 }

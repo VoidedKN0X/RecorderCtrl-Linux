@@ -103,11 +103,19 @@ enum Read {
 
 fn read(f: &PathBuf, migrate: bool) -> Read {
     let _g = FILE_LOCK.lock().unwrap();
-    let Ok(bytes) = std::fs::read(f) else { return Read::Nothing };
+    // (There, but it can't be read: never taken for "no transcript".)
+    let bytes = match crate::intact::bytes(f) {
+        Ok(Some(b)) => b,
+        Ok(None) => return Read::Nothing,
+        Err(_) => return Read::Unreadable,
+    };
     let sealed = keys::is_sealed(&bytes);
     let plain = if sealed { keys::get(false).and_then(|k| keys::open(&k, &bytes)) } else { Some(bytes.clone()) };
     let Some(plain) = plain else { return Read::Unreadable };
-    let Some(t) = decode(&plain) else { return Read::Nothing };
+    let Some(t) = decode(&plain) else {
+        // (A copy stays until the recording goes: "Transcribe" makes a new one in its place.)
+        return if crate::intact::damaged(f) == crate::intact::State::Damaged { Read::Nothing } else { Read::Unreadable };
+    };
     if migrate && !sealed {
         // A plain transcript from before encryption: replaced by its encrypted copy.
         if let Some(b) = keys::get(true).and_then(|k| keys::seal(&k, &plain)) {
@@ -227,6 +235,14 @@ pub fn save(t: &Transcript) -> bool {
         events::send(Event::Transcripts);
     }
     ok
+}
+
+/// A transcript that couldn't be read (of which a copy is kept), for the message that says so.
+pub fn unread_file() -> PathBuf {
+    let dir = paths::recordings_dir();
+    let kept = std::fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned());
+    let name = kept.filter_map(|n| n.find(&format!("{SUFFIX}.unreadable-")).map(|i| n[..i + SUFFIX.len()].to_string())).next();
+    dir.join(name.unwrap_or_else(|| SUFFIX.into()))
 }
 
 /// Deletes a recording's transcript with every temporary or set-aside copy of it.

@@ -23,5 +23,15 @@
 "The time of the line stays. Leave it empty to remove the line.": "Die Zeit der Zeile bleibt. Leer lassen, um die Zeile zu entfernen.",
 "Couldn't save the correction. Nothing was changed.": "Die Korrektur konnte nicht gespeichert werden. Es wurde nichts geändert.",
 "You corrected lines of this transcript. Transcribing again replaces them.": "Du hast Zeilen dieses Transkripts korrigiert. Eine neue Transkription ersetzt sie.",
-"Done": "Fertig"
+"Done": "Fertig",
+"Waiting for the keyring": "Warten auf den Schlüsselbund",
+"It isn't clear whether the app lock is on, because its file couldn't be read. This phone's keyring knows, and RecorderCtrl goes on by itself as soon as it answers.": "Es ist unklar, ob die App-Sperre an ist, weil ihre Datei nicht gelesen werden konnte. Der Schlüsselbund dieses Telefons weiß es, und RecorderCtrl macht von selbst weiter, sobald er antwortet.",
+"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"Unlocked, but this couldn't be saved. Is this phone's storage full?": "Entsperrt, aber das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-Sperre: Was sie gespeichert hatte, war beschädigt, deshalb ist die Sperre jetzt aus. Lege wieder eine PIN fest.",
+"Something saved couldn't be read": "Etwas Gespeichertes konnte nicht gelesen werden",
+"What couldn't be read was not deleted.": "Was nicht gelesen werden konnte, wurde nicht gelöscht.",
+"Settings: some are back to what they were at the start, and transcribing while charging is off. Check them.": "Einstellungen: Einige sind wieder wie am Anfang, und das Transkribieren beim Laden ist aus. Prüfe sie.",
+"Recordings: all of them are still there, but some may have lost their name or bookmarks.": "Aufnahmen: Alle sind noch da, aber einige haben vielleicht ihren Namen oder ihre Lesezeichen verloren.",
+"Transcripts: one or more couldn't be read. Transcribe those recordings again.": "Transkripte: Eines oder mehrere konnten nicht gelesen werden. Transkribiere diese Aufnahmen erneut."
 }

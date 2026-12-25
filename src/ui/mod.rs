@@ -7,6 +7,7 @@ pub mod glow;
 pub mod home;
 pub mod cover;
 pub mod lock;
+pub mod unreadable;
 pub mod record;
 pub mod record_for;
 pub mod recordings;

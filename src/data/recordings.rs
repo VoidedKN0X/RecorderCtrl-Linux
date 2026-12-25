@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 
+use crate::intact::{self, State};
 use crate::data::{keys, paths, transcripts};
 use crate::events::{self, Event};
 
@@ -65,7 +66,7 @@ pub fn loaded() -> bool {
     LOADED.load(Ordering::SeqCst)
 }
 
-fn index_path() -> PathBuf {
+pub fn index_path() -> PathBuf {
     paths::files_dir().join(INDEX)
 }
 
@@ -92,12 +93,30 @@ fn open_sealed(bytes: &[u8]) -> Option<Vec<u8>> {
     keys::open(&key, bytes)
 }
 
-fn aside_indexes() -> Vec<PathBuf> {
-    let mut v: Vec<PathBuf> = std::fs::read_dir(paths::files_dir())
-        .map(|rd| rd.flatten().map(|e| e.path()).filter(|p| p.is_file() && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(INDEX_ASIDE))).collect())
-        .unwrap_or_default();
+/// The lists of recordings that are kept because they couldn't be read. Err: the folder can't be listed.
+fn aside_indexes() -> std::io::Result<Vec<PathBuf>> {
+    kept_copies(&paths::files_dir())
+}
+
+fn kept_copies(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
+    let list = match std::fs::read_dir(dir) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        l => l?,
+    };
+    let mut v = vec![];
+    for e in list {
+        let e = e?;
+        if e.file_name().to_string_lossy().starts_with(INDEX_ASIDE) {
+            v.push(e.path());
+        }
+    }
     v.sort();
-    v
+    Ok(v)
+}
+
+/// Nothing is at [p] any more. (Not to be seen is not gone.)
+fn remove(p: &Path) -> bool {
+    std::fs::remove_file(p).is_ok() || p.symlink_metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
 }
 
 fn move_index_aside() -> bool {
@@ -110,6 +129,7 @@ fn move_index_aside() -> bool {
 
 fn recover_aside() -> Vec<(PathBuf, Vec<Recording>)> {
     aside_indexes()
+        .unwrap_or_default()
         .into_iter()
         .filter_map(|f| {
             let bytes = std::fs::read(&f).ok()?;
@@ -132,33 +152,16 @@ fn write(list: &[Recording]) -> bool {
         Some(b) => b,
         None => plain,
     };
-    paths::write_atomic(&index_path(), &bytes).is_ok()
+    intact::write(&index_path(), &bytes).is_ok()
 }
 
 fn file_stem(name: &str) -> &str {
     name.rsplit_once('.').map(|x| x.0).unwrap_or(name)
 }
 
-/// Reads the index, keeps recordings whose file is there, and recovers ones that were cut off.
-/// [active] is the file being recorded right now, which is left alone. Worker thread.
-pub fn load(active: Option<&Path>) {
-    let _g = LOCK.lock().unwrap();
-    let dir = paths::recordings_dir();
-    let key = keys::get(true);
-    let bytes = std::fs::read(index_path()).ok();
-    let was_sealed = bytes.as_deref().is_some_and(keys::is_sealed);
-    let plain = match &bytes {
-        Some(b) if was_sealed => open_sealed(b),
-        Some(b) => Some(b.clone()),
-        None => None,
-    };
-    if was_sealed && plain.is_none() && !move_index_aside() {
-        BLOCKED.store(true, Ordering::SeqCst);
-    }
-    let on_disk = plain.as_deref().and_then(decode).unwrap_or_default();
-    let recovered = recover_aside();
-    let mut saved = on_disk.clone();
-    for (_, old) in &recovered {
+/// [saved] with what the indexes that were set aside know of it.
+fn merged(mut saved: Vec<Recording>, recovered: &[(PathBuf, Vec<Recording>)]) -> Vec<Recording> {
+    for (_, old) in recovered {
         let have: std::collections::HashSet<String> = saved.iter().map(|r| r.file.clone()).collect();
         saved = saved
             .into_iter()
@@ -170,6 +173,59 @@ pub fn load(active: Option<&Path>) {
             .collect();
         saved.extend(old.iter().filter(|o| !have.contains(&o.file)).cloned());
     }
+    saved
+}
+
+/// Names and bookmarks from an index that was set aside because the keyring didn't answer at the start (it
+/// has by now). Worker thread.
+pub fn recover() {
+    if !loaded() || aside_indexes().is_ok_and(|v| v.is_empty()) {
+        return;
+    }
+    let _g = LOCK.lock().unwrap();
+    let recovered = recover_aside();
+    if recovered.is_empty() {
+        return;
+    }
+    let dir = paths::recordings_dir();
+    let cur = LIST.lock().unwrap().clone();
+    let mut next: Vec<Recording> = merged(cur, &recovered).into_iter().filter(|r| dir.join(&r.file).is_file()).collect();
+    next.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+    *LIST.lock().unwrap() = next.clone();
+    if write(&next) {
+        for (f, _) in recovered {
+            let _ = std::fs::remove_file(f);
+        }
+    }
+    events::send(Event::Recordings);
+}
+
+/// Reads the index, keeps recordings whose file is there, and recovers ones that were cut off.
+/// [active] is the file being recorded right now, which is left alone. Worker thread.
+pub fn load(active: Option<&Path>) {
+    let _g = LOCK.lock().unwrap();
+    let dir = paths::recordings_dir();
+    let key = keys::get(true);
+    let bytes = intact::bytes(&index_path()).unwrap_or_else(|_| {
+        BLOCKED.store(true, Ordering::SeqCst);
+        None
+    });
+    let was_sealed = bytes.as_deref().is_some_and(keys::is_sealed);
+    let plain = match &bytes {
+        Some(b) if was_sealed => open_sealed(b),
+        Some(b) => Some(b.clone()),
+        None => None,
+    };
+    if was_sealed && plain.is_none() && !move_index_aside() {
+        BLOCKED.store(true, Ordering::SeqCst);
+    }
+    // What can't be read costs only itself, and a copy of the whole index is kept.
+    let (on_disk, state) = plain.as_deref().map_or_else(|| (vec![], State::Missing), |p| intact::parse::<Vec<Recording>>(&index_path(), p));
+    if state == State::Untouchable {
+        BLOCKED.store(true, Ordering::SeqCst);
+    }
+    let recovered = recover_aside();
+    let saved = merged(on_disk.clone(), &recovered);
     // A recording interrupted by a crash or power loss: kept when it can still be read.
     let mut rescued_names = std::collections::HashSet::new();
     if let Ok(rd) = std::fs::read_dir(&dir) {
@@ -221,7 +277,7 @@ pub fn load(active: Option<&Path>) {
     all.sort_by(|a, b| b.created_at.cmp(&a.created_at));
     *LIST.lock().unwrap() = all.clone();
     LOADED.store(true, Ordering::SeqCst);
-    if all != on_disk {
+    if all != on_disk || state == State::Damaged {
         if write(&all) {
             for (f, _) in recovered {
                 let _ = std::fs::remove_file(f);
@@ -240,7 +296,9 @@ fn change(f: impl FnOnce(Vec<Recording>) -> Vec<Recording>) {
     let mut next = f(cur);
     next.sort_by(|a, b| b.created_at.cmp(&a.created_at));
     *LIST.lock().unwrap() = next.clone();
-    write(&next);
+    if !write(&next) && !BLOCKED.load(Ordering::SeqCst) {
+        events::send(Event::NotSaved);
+    }
     events::send(Event::Recordings);
 }
 
@@ -337,15 +395,46 @@ pub fn delete_all() -> bool {
             }
         }
     }
-    {
+    let copies = {
         let _g = LOCK.lock().unwrap();
-        for f in aside_indexes() {
-            let _ = std::fs::remove_file(f);
-        }
+        let kept = aside_indexes().is_ok_and(|v| v.iter().fold(true, |ok, f| remove(f) & ok));
         if BLOCKED.swap(false, Ordering::SeqCst) {
             let _ = std::fs::remove_file(index_path());
         }
-    }
+        kept & intact::forget(&paths::files_dir()) & intact::forget(&paths::recordings_dir())
+    };
     change(|_| vec![]);
-    std::fs::read_dir(paths::recordings_dir()).is_ok_and(|mut d| d.next().is_none())
+    copies && std::fs::read_dir(paths::recordings_dir()).is_ok_and(|mut d| d.next().is_none())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kept_copies_count_until_they_are_gone() {
+        use std::os::unix::fs::PermissionsExt;
+        unsafe extern "C" {
+            fn setfsuid(uid: u32) -> i32;
+        }
+        // (Also refused when the tests run as root.)
+        unsafe { setfsuid(65534) };
+        let mode = |d: &std::path::Path, m| std::fs::set_permissions(d, std::fs::Permissions::from_mode(m)).unwrap();
+        let kept = kept_copies;
+        let d = std::env::temp_dir().join(format!("recorderctrl-kept-{}", std::process::id()));
+        assert!(kept(&d).unwrap().is_empty(), "a folder that isn't there holds none");
+        std::fs::create_dir_all(&d).unwrap();
+        for n in ["recordings.json", "recordings.json.unreadable", "recordings.json.unreadable.17", "recordings.json.unreadable-20261225-1"] {
+            std::fs::write(d.join(n), b"x").unwrap();
+        }
+        assert_eq!(kept(&d).unwrap().len(), 3);
+        // Can't be listed: not the same as none.
+        mode(&d, 0o300);
+        assert!(kept(&d).is_err());
+        mode(&d, 0o500);
+        assert!(!remove(&d.join("recordings.json")) && remove(&d.join("other")));
+        mode(&d, 0o700);
+        assert!(remove(&d.join("recordings.json")) && !d.join("recordings.json").exists());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 }

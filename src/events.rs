@@ -18,6 +18,8 @@ pub enum Event {
     Transcribe,
     Model,
     Settings,
+    /// The names and bookmarks couldn't be written (a full phone).
+    NotSaved,
 }
 
 type Listener = (Event, Box<dyn Fn() -> bool>);
