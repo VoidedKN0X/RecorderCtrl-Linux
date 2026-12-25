@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.15 (2026-12-25)
+
+Security: a damaged or missing file of the app lock no longer opens RecorderCtrl: the lock has a second copy of its file and also asks the phone's keyring. While the app is locked, open menus and windows are hidden too. A damaged list of recordings or damaged settings are kept as a copy and told once, and what can still be read stays; transcribing while charging is then off until you turn it on again. Names and bookmarks that were set aside because the keyring didn't answer come back after the PIN. What can't be saved is told. A new entry saved while the keyring is silent is encrypted as soon as it answers, while RecorderCtrl runs or as it closes. The keys on the PIN page stay in place while the text above them changes. "Forgot PIN?" only takes the lock off when every recording, copy and setting is gone. Tested only automatically: transcripts, a recordings folder that can't be read for a moment (names and bookmarks now stay), a full phone, and deleting that fails. Tested on a phone with test tones, not with the microphone or the fingerprint.
+
 ## v1.0.14 (2026-12-24)
 
 "Forgot PIN?" says exactly what is erased and asks twice, after your phone's password. After wrong PINs, a wait that is over no longer starts again when you open RecorderCtrl again. If the phone's keyring doesn't answer, RecorderCtrl says so instead of counting your PIN as wrong. Dutch, French and German texts in the app store and the launcher.

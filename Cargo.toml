@@ -1,6 +1,6 @@
 [package]
 name = "recorderctrl"
-version = "1.0.14"
+version = "1.0.15"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "RecorderCtrl for Linux phones: a private, offline voice recorder with speech to text (GTK4/libadwaita)"
