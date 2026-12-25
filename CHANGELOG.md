@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.17 (2026-12-25)
+
+A finished recording that can't be read at the moment it's saved is kept: RecorderCtrl says so and tries again at its next start. Its file was deleted before, going by the code. The keys of the PIN page stay in place while its text changes; at large text, taps could miss. New: short vibrations on tabs, switches and PIN keys, and a firmer one for a wrong PIN, in the same places as on Android. They follow the phone's own feedback setting. Not tried: a real microphone, fingerprint.
+
 ## v1.0.16 (2026-12-25)
 
 Stopping a recording never waits for the phone's sound service any more. When that service stopped answering, "Stop and save" could hang, and the recording only came back at the next start. What was recorded up to then is now saved at once; this was seen with a test tone that stopped coming. A recording that you paused and then stopped took five seconds to save, and up to a second at its end could be missing; this was so in every earlier version. RecorderCtrl now says when no sound is coming in, and when a recording can't be played because the sound service doesn't answer. Pause and stop also work then. Not tried: a real microphone, and calls while recording.
