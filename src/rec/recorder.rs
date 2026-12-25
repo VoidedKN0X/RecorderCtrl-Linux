@@ -227,9 +227,13 @@ fn make(name: &str) -> Result<gst::Element, ()> {
 }
 
 fn build(part: &std::path::Path, s: &settings::Settings, pick: MicPick) -> Result<gst::Pipeline, ()> {
-    let pipeline = gst::Pipeline::new();
     let test = crate::hook!("RECORDERCTRL_TEST_SOURCE").ok().is_some();
-    let src = if test { default_source() } else { pick.element.or_else(default_source) }.ok_or(())?;
+    let src = if test { default_source() } else { pick.element.clone().or_else(default_source) }.ok_or(())?;
+    build_with(part, s, src, &pick)
+}
+
+fn build_with(part: &std::path::Path, s: &settings::Settings, src: gst::Element, pick: &MicPick) -> Result<gst::Pipeline, ()> {
+    let pipeline = gst::Pipeline::new();
     src.set_property("name", "src");
     if src.has_property("client-name") {
         src.set_property("client-name", "RecorderCtrl");
@@ -553,14 +557,18 @@ pub fn finish(save: bool) {
 }
 
 fn end_stream(p: &gst::Pipeline, was_paused: bool) {
-    let Some(src) = p.by_name("src") else { return };
+    let src = p.by_name("src");
     if was_paused {
-        src.set_locked_state(true);
+        if let Some(src) = &src {
+            src.set_locked_state(true);
+        }
         let _ = p.set_state(gst::State::Playing);
     }
-    if let Some(peer) = src.static_pad("src").and_then(|pad| pad.peer()) {
-        peer.send_event(gst::event::Eos::new());
-    }
+    match src.and_then(|s| s.static_pad("src")).and_then(|pad| pad.peer()) {
+        Some(peer) => peer.send_event(gst::event::Eos::new()),
+        // ([build] gives every source that name; without it the end goes through the whole pipeline.)
+        None => p.send_event(gst::event::Eos::new()),
+    };
 }
 
 /// The pipeline ended (or never will): the file is saved or deleted.
@@ -702,6 +710,26 @@ fn notify_state() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every kind of source gets the name and has the pad that [end_stream] looks for. (Built, never started.)
+    #[test]
+    fn every_source_can_be_ended() {
+        gst::init().unwrap();
+        let mut tried = 0;
+        for name in ["pipewiresrc", "pulsesrc", "autoaudiosrc", "alsasrc", "audiotestsrc"] {
+            for (bluetooth, processed) in [(false, false), (true, false), (false, true)] {
+                let Ok(e) = gst::ElementFactory::make(name).name("something-else").build() else { continue };
+                let part = std::env::temp_dir().join("rc-never-written.part");
+                // (As in [build], but not with the test tone that other tests ask for.)
+                let p = build_with(&part, &settings::Settings::default(), e, &MicPick { element: None, bluetooth, fallback: false, processed }).unwrap();
+                let src = p.by_name("src").unwrap_or_else(|| panic!("{name}"));
+                assert_eq!(src.factory().unwrap().name(), name);
+                assert!(src.static_pad("src").and_then(|pad| pad.peer()).is_some(), "{name}");
+                tried += 1;
+            }
+        }
+        assert!(tried >= 3);
+    }
 
     /// The sound service stops answering in the middle (the source's thread hangs): the end still comes at once and
     /// the file holds what was recorded; stopping the pipeline itself waits, and nobody waits for that.
