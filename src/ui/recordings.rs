@@ -71,6 +71,7 @@ pub fn view(win: &Window) -> gtk::Widget {
     let title_box = vbox(0);
     col.append(&title_box);
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search recordings and transcripts")).build();
+    search.update_property(&[gtk::accessible::Property::Label(t("Search recordings and transcripts"))]);
     search.set_text(&QUERY.with(|q| q.borrow().clone()));
     col.append(&search);
     let list = vbox(10);

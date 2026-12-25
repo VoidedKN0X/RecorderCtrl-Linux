@@ -41,7 +41,8 @@ impl Window {
         let nav = adw::NavigationView::new();
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&nav));
-        let win = adw::ApplicationWindow::builder().application(app).title("RecorderCtrl").default_width(400).default_height(800).width_request(360).height_request(294).content(&toasts).build();
+        let win = adw::ApplicationWindow::builder().application(app).title("RecorderCtrl").default_width(400).default_height(800).width_request(360).height_request(294).build();
+        crate::ui::cover::install(&win, &toasts);
         // Closed screens and dialogs are freed (release.rs).
         crate::ui::release::watch(&win, &nav);
         win.connect_close_request(|_| {
@@ -55,8 +56,11 @@ impl Window {
             let Some(me) = Window::current() else { return };
             if !w.is_active() {
                 lock::left_app();
-            } else if lock::needs_unlock() {
-                me.show_lock();
+            } else {
+                if lock::needs_unlock() {
+                    me.show_lock();
+                }
+                lock::here();
             }
             me.update_screen_on();
         });
@@ -157,7 +161,7 @@ impl Window {
     }
 
     pub fn show_lock(&self) {
-        if self.0.nav.visible_page().and_then(|p| p.tag()).as_deref() == Some("lock") {
+        if crate::ui::cover::shown(&self.0.win) {
             return;
         }
         lock::lock();

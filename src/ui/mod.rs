@@ -5,6 +5,7 @@ pub mod edit;
 pub mod frametest;
 pub mod glow;
 pub mod home;
+pub mod cover;
 pub mod lock;
 pub mod record;
 pub mod record_for;
