@@ -116,7 +116,20 @@ fn kept_copies(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
 
 /// Nothing is at [p] any more. (Not to be seen is not gone.)
 pub fn remove(p: &Path) -> bool {
-    std::fs::remove_file(p).is_ok() || p.symlink_metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+    std::fs::remove_file(p).is_ok() || gone(p)
+}
+
+fn gone(p: &Path) -> bool {
+    p.symlink_metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+}
+
+/// [list] without the recordings whose file is gone from [dir], and whether that is certain. A folder that can't be
+/// looked into says nothing: then all stay, and nothing may be saved or deleted because of it.
+fn still_there(dir: &Path, list: Vec<Recording>) -> (Vec<Recording>, bool) {
+    if std::fs::read_dir(dir).is_err_and(|e| e.kind() != std::io::ErrorKind::NotFound) {
+        return (list, false);
+    }
+    (list.into_iter().filter(|r| !gone(&dir.join(&r.file))).collect(), true)
 }
 
 fn move_index_aside() -> bool {
@@ -189,10 +202,10 @@ pub fn recover() {
     }
     let dir = paths::recordings_dir();
     let cur = LIST.lock().unwrap().clone();
-    let mut next: Vec<Recording> = merged(cur, &recovered).into_iter().filter(|r| dir.join(&r.file).is_file()).collect();
+    let (mut next, sure) = still_there(&dir, merged(cur, &recovered));
     next.sort_by(|a, b| b.created_at.cmp(&a.created_at));
     *LIST.lock().unwrap() = next.clone();
-    if write(&next) {
+    if sure && write(&next) {
         for (f, _) in recovered {
             let _ = std::fs::remove_file(f);
         }
@@ -250,7 +263,7 @@ pub fn load(active: Option<&Path>) {
         }
     }
     let rescued: std::collections::HashSet<String> = rescued_names;
-    let known: Vec<Recording> = saved.into_iter().filter(|r| dir.join(&r.file).is_file()).collect();
+    let (known, sure) = still_there(&dir, saved);
     let names: std::collections::HashSet<String> = known.iter().map(|r| r.file.clone()).collect();
     let mut found = vec![];
     if let Ok(rd) = std::fs::read_dir(&dir) {
@@ -277,7 +290,9 @@ pub fn load(active: Option<&Path>) {
     all.sort_by(|a, b| b.created_at.cmp(&a.created_at));
     *LIST.lock().unwrap() = all.clone();
     LOADED.store(true, Ordering::SeqCst);
-    if all != on_disk || state == State::Damaged {
+    if !sure {
+        // The list on disk, and what was set aside, stay as they are.
+    } else if all != on_disk || state == State::Damaged {
         if write(&all) {
             for (f, _) in recovered {
                 let _ = std::fs::remove_file(f);
@@ -398,10 +413,9 @@ pub fn delete_all() -> bool {
     let copies = {
         let _g = LOCK.lock().unwrap();
         let kept = aside_indexes().is_ok_and(|v| v.iter().fold(true, |ok, f| remove(f) & ok));
-        if BLOCKED.swap(false, Ordering::SeqCst) {
-            let _ = std::fs::remove_file(index_path());
-        }
-        kept & intact::forget(&paths::files_dir()) & intact::forget(&paths::recordings_dir())
+        BLOCKED.store(false, Ordering::SeqCst);
+        // (An empty one is written after this.)
+        remove(&index_path()) & kept & intact::forget(&paths::files_dir()) & intact::forget(&paths::recordings_dir())
     };
     change(|_| vec![]);
     copies && std::fs::read_dir(paths::recordings_dir()).is_ok_and(|mut d| d.next().is_none())
@@ -410,6 +424,32 @@ pub fn delete_all() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_that_cant_be_read_says_nothing() {
+        use std::os::unix::fs::PermissionsExt;
+        unsafe extern "C" {
+            fn setfsuid(uid: u32) -> i32;
+        }
+        unsafe { setfsuid(65534) };
+        let d = std::env::temp_dir().join(format!("recorderctrl-there-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("a.m4a"), b"x").unwrap();
+        let rec = |f: &str| Recording { id: 1, file: f.into(), name: format!("Name of {f}"), created_at: 1, duration_ms: 1, size_bytes: 1, mime: "audio/mp4".into(), bookmarks: vec![5] };
+        let list = vec![rec("a.m4a"), rec("b.m4a")];
+        assert!(still_there(&d, list.clone()) == (vec![rec("a.m4a")], true));
+        // Neither to be listed nor to be entered; only not to be listed.
+        for m in [0o000, 0o300] {
+            std::fs::set_permissions(&d, std::fs::Permissions::from_mode(m)).unwrap();
+            assert!(still_there(&d, list.clone()) == (list.clone(), false));
+        }
+        // To be listed but not to be entered.
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o400)).unwrap();
+        assert!(still_there(&d, list.clone()).0 == list);
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o700)).unwrap();
+        std::fs::remove_dir_all(&d).unwrap();
+        assert!(still_there(&d, list) == (vec![], true));
+    }
 
     #[test]
     fn kept_copies_count_until_they_are_gone() {
