@@ -1,4 +1,5 @@
 {
+"This recording can't be read right now. It's kept, and RecorderCtrl tries again the next time it starts.": "Cet enregistrement ne peut pas être lu pour l'instant. Il est conservé, et RecorderCtrl réessaiera au prochain démarrage.",
 "No sound is coming in": "Aucun son n'arrive",
 "This phone's sound service isn't sending any sound, so nothing is being recorded now. What was recorded before is kept when you stop.": "Le service audio de ce téléphone n'envoie aucun son : rien n'est enregistré pour l'instant. Ce qui l'a déjà été est conservé quand vous arrêtez.",
 "This phone's sound service doesn't answer, so this can't be played now.": "Le service audio de ce téléphone ne répond pas : impossible de lire ceci pour l'instant.",

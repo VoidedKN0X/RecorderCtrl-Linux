@@ -361,6 +361,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
             }
             match recorder::take_result() {
                 Some(SaveResult::Saved(r)) => on_saved(r),
+                Some(SaveResult::Kept) => w.toast(t("This recording can't be read right now. It's kept, and RecorderCtrl tries again the next time it starts.")),
                 Some(SaveResult::Failed) => w.toast(t("Couldn't record. Another app may be using the microphone.")),
                 _ => {}
             }

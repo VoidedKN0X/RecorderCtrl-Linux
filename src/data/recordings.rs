@@ -307,7 +307,7 @@ pub fn load(active: Option<&Path>) {
             // holds no sound at all (just a file header) goes.
             if crate::rec::media::scan(&p) > 0 {
                 let _ = std::fs::rename(&p, &target);
-            } else if e.metadata().is_ok_and(|m| m.len() < 4096) {
+            } else if e.metadata().is_ok_and(|m| (m.len() as i64) < HEADER_ONLY) {
                 let _ = std::fs::remove_file(&p);
             }
         }
@@ -372,16 +372,33 @@ pub fn new_part_file(ext: &str, created_at: i64) -> PathBuf {
     paths::recordings_dir().join(format!("rec_{created_at}.{ext}.part"))
 }
 
+/// A file smaller than this holds no sound, just a header.
+const HEADER_ONLY: i64 = 4096;
+
+/// Why a recording isn't in the list.
+#[derive(Debug, PartialEq)]
+pub enum NotAdded {
+    /// There was no sound in it.
+    Empty,
+    /// It can't be read now: the file stays, and the next start tries again.
+    Kept,
+}
+
 /// Adds a finished recording; returns it, or None when the file is empty or unreadable. Worker thread.
-pub fn add(part: &Path, name: &str, created_at: i64, bookmarks: &[i64]) -> Option<Recording> {
-    let fname = part.file_name()?.to_str()?.trim_end_matches(".part").to_string();
-    let target = paths::recordings_dir().join(&fname);
-    std::fs::rename(part, &target).ok()?;
-    let d = duration_of(&target);
-    let size = std::fs::metadata(&target).map(|m| m.len() as i64).unwrap_or(0);
-    if d <= 0 || size == 0 {
-        let _ = std::fs::remove_file(&target);
-        return None;
+pub fn add(part: &Path, name: &str, created_at: i64, bookmarks: &[i64]) -> Result<Recording, NotAdded> {
+    let Some(fname) = part.file_name().and_then(|n| n.to_str()).map(|n| n.trim_end_matches(".part").to_string()) else { return Err(NotAdded::Kept) };
+    let d = duration_of(part);
+    let size = std::fs::metadata(part).map_or(0, |m| m.len() as i64);
+    if d <= 0 {
+        // (As at the start: only what holds no sound at all, just a file header, goes.)
+        if size >= HEADER_ONLY {
+            return Err(NotAdded::Kept);
+        }
+        let _ = std::fs::remove_file(part);
+        return Err(NotAdded::Empty);
+    }
+    if std::fs::rename(part, paths::recordings_dir().join(&fname)).is_err() {
+        return Err(NotAdded::Kept);
     }
     let mut marks: Vec<i64> = bookmarks.iter().copied().filter(|b| (0..=d).contains(b)).collect();
     marks.sort();
@@ -393,7 +410,7 @@ pub fn add(part: &Path, name: &str, created_at: i64, bookmarks: &[i64]) -> Optio
         l.push(r2);
         l
     });
-    Some(r)
+    Ok(r)
 }
 
 /// Trims or cuts [r] into a new recording named [name] (the original stays). Bookmarks move along.
@@ -405,7 +422,12 @@ pub fn edit(r: &Recording, mode: crate::rec::editor::Mode, start_ms: i64, end_ms
         return None;
     }
     let marks = crate::rec::editor::map_bookmarks(mode, &r.bookmarks, start_ms, end_ms);
-    add(&part, name, now, &marks)
+    let r = add(&part, name, now, &marks);
+    if r.is_err() {
+        // (The original is still there.)
+        let _ = std::fs::remove_file(&part);
+    }
+    r.ok()
 }
 
 pub fn rename(id: i64, name: &str) {
@@ -474,6 +496,19 @@ pub fn delete_all() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_recording_that_cant_be_read_is_kept() {
+        gst::init().unwrap();
+        let part = std::env::temp_dir().join(format!("rc-kept-{}.wav.part", std::process::id()));
+        std::fs::write(&part, vec![7u8; 5000]).unwrap();
+        assert_eq!(add(&part, "One", 1, &[]).unwrap_err(), NotAdded::Kept);
+        assert_eq!(std::fs::metadata(&part).unwrap().len(), 5000);
+        // Just a header: nothing was lost.
+        std::fs::write(&part, [7u8; 44]).unwrap();
+        assert_eq!(add(&part, "One", 1, &[]).unwrap_err(), NotAdded::Empty);
+        assert!(!part.exists());
+    }
 
     #[test]
     fn an_ordinary_index_is_encrypted_once_there_is_a_key() {

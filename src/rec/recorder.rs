@@ -74,6 +74,8 @@ impl RecState {
 pub enum SaveResult {
     Saved(Recording),
     Failed,
+    /// It can't be read now; its file stays.
+    Kept,
     Discarded,
 }
 
@@ -599,8 +601,9 @@ fn end_pipeline() {
                 crate::rec::wav::repair(&part);
             }
             match recordings::add(&part, &name, created, &marks) {
-                Some(r) => SaveResult::Saved(r),
-                None => SaveResult::Failed,
+                Ok(r) => SaveResult::Saved(r),
+                Err(recordings::NotAdded::Kept) => SaveResult::Kept,
+                Err(recordings::NotAdded::Empty) => SaveResult::Failed,
             }
         },
         |result| {
