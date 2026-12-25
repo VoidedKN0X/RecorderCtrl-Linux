@@ -181,15 +181,19 @@ pub fn update(f: impl FnOnce(&mut Settings)) -> Settings {
     let mut s = load();
     f(&mut s);
     *CACHE.lock().unwrap() = Some(s.clone());
-    let _ = intact::write(&path(), &serde_json::to_vec_pretty(&s).unwrap_or_default());
+    if intact::write(&path(), &serde_json::to_vec_pretty(&s).unwrap_or_default()).is_err() {
+        crate::events::send(crate::events::Event::NotSaved);
+    }
     s
 }
 
-/// Back to the defaults ("Forgot PIN?"). False: a copy of what they were is still there.
+/// Back to the defaults ("Forgot PIN?"): without a file they are. False: the file, or a copy of what couldn't be read, is
+/// still there.
 pub fn reset() -> bool {
-    // (Also one that couldn't be read.)
-    let _ = std::fs::remove_file(path());
+    if !crate::data::recordings::remove(&path()) {
+        return false;
+    }
     let all = intact::forget(&paths::config_dir());
-    update(|s| *s = Settings::default());
+    *CACHE.lock().unwrap() = Some(Settings::default());
     all
 }

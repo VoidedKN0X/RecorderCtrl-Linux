@@ -115,7 +115,7 @@ fn kept_copies(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
 }
 
 /// Nothing is at [p] any more. (Not to be seen is not gone.)
-fn remove(p: &Path) -> bool {
+pub fn remove(p: &Path) -> bool {
     std::fs::remove_file(p).is_ok() || p.symlink_metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
 }
 
