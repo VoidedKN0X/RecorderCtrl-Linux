@@ -222,15 +222,23 @@ fn move_aside(base: &PathBuf) -> bool {
     std::fs::rename(base, aside).is_ok()
 }
 
+/// Whether a new transcript may take the place of what is [there]. What can't be read or opened now is set aside
+/// first instead.
+fn replaceable(there: std::io::Result<Vec<u8>>, key: impl FnOnce() -> Option<[u8; 32]>) -> bool {
+    match there {
+        Ok(old) => !keys::is_sealed(&old) || key().is_some_and(|k| keys::open(&k, &old).is_some()),
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+    }
+}
+
 /// Saves [t]; true when it worked. Worker thread.
 pub fn save(t: &Transcript) -> bool {
     let ok = (|| {
         let _g = FILE_LOCK.lock().unwrap();
         let base = file_for(&t.recording);
-        if let Ok(old) = std::fs::read(&base)
-            && keys::is_sealed(&old) && keys::get(false).and_then(|k| keys::open(&k, &old)).is_none() && !move_aside(&base) {
-                return false;
-            }
+        if !replaceable(std::fs::read(&base), || keys::get(false)) && !move_aside(&base) {
+            return false;
+        }
         let Ok(plain) = serde_json::to_vec(t) else { return false };
         let bytes = keys::get(true).and_then(|k| keys::seal(&k, &plain)).unwrap_or_else(|| {
             keys::when_there(super::recordings::seal_plain);
@@ -342,6 +350,19 @@ mod tests {
 
     fn seg(a: i64, b: i64, t: &str) -> Segment {
         Segment { start_ms: a, end_ms: b, text: t.into() }
+    }
+
+    #[test]
+    fn only_a_transcript_that_opens_is_replaced() {
+        use std::io::ErrorKind;
+        let k = [7; 32];
+        let sealed = keys::seal(&k, b"{}").unwrap();
+        assert!(replaceable(Err(ErrorKind::NotFound.into()), || None));
+        assert!(replaceable(Ok(b"{}".to_vec()), || None));
+        assert!(replaceable(Ok(sealed.clone()), || Some(k)));
+        assert!(!replaceable(Ok(sealed.clone()), || None));
+        assert!(!replaceable(Ok(sealed), || Some([8; 32])));
+        assert!(!replaceable(Err(ErrorKind::PermissionDenied.into()), || Some(k)));
     }
 
     #[test]
