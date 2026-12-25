@@ -18,6 +18,7 @@ macro_rules! hook {
 mod app;
 mod data;
 mod events;
+mod haptic;
 mod i18n;
 // (Shared: each app uses the part it needs.)
 #[allow(dead_code)]
