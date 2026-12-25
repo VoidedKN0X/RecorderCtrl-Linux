@@ -163,6 +163,7 @@ fn main() -> glib::ExitCode {
     app.connect_shutdown(|_| {
         // Quitting while recording: what was recorded is kept (recovered at the next start).
         rec::player::stop();
+        data::keys::before_the_end(data::recordings::seal_plain);
     });
     let args: Vec<String> = std::env::args().collect();
     app.run_with_args(&args)

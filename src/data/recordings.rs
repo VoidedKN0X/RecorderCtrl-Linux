@@ -155,7 +155,8 @@ fn recover_aside() -> Vec<(PathBuf, Vec<Recording>)> {
         .collect()
 }
 
-/// Writes the index in one step: encrypted when there's a data key, the plain file otherwise.
+/// Writes the index in one step. Without a data key a new one is an ordinary file for now ([seal_plain]), but
+/// never in place of an encrypted one.
 fn write(list: &[Recording]) -> bool {
     if BLOCKED.load(Ordering::SeqCst) {
         return false;
@@ -163,9 +164,55 @@ fn write(list: &[Recording]) -> bool {
     let Ok(plain) = serde_json::to_vec(list) else { return false };
     let bytes = match keys::get(true).and_then(|k| keys::seal(&k, &plain)) {
         Some(b) => b,
-        None => plain,
+        None if !may_be_plain(&intact::bytes(&index_path())) => return false,
+        None => {
+            keys::when_there(seal_plain);
+            plain
+        }
     };
     intact::write(&index_path(), &bytes).is_ok()
+}
+
+/// Only over nothing, or over another ordinary file.
+fn may_be_plain(there: &std::io::Result<Option<Vec<u8>>>) -> bool {
+    matches!(there, Ok(b) if !b.as_deref().is_some_and(keys::is_sealed))
+}
+
+/// The keyring answered after all: what was saved as ordinary files is encrypted, and what couldn't be opened is read.
+/// What fails here is tried again at the next start. Worker thread.
+pub fn seal_plain() {
+    recover();
+    {
+        let _g = LOCK.lock().unwrap();
+        seal_file(&index_path());
+    }
+    transcripts::load();
+}
+
+/// Encrypts [p] if it's an ordinary file, and removes what a cut-off write of it left. True when it is encrypted
+/// (read back) or not there.
+fn seal_file(p: &Path) -> bool {
+    if let (Some(dir), Some(name)) = (p.parent(), p.file_name().and_then(|n| n.to_str())) {
+        for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let n = e.file_name().to_string_lossy().into_owned();
+            if n.starts_with(&format!("{name}.")) && n.ends_with(".tmp") {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    }
+    let now = || intact::bytes(p);
+    match now() {
+        Ok(None) => return true,
+        Ok(Some(b)) if keys::is_sealed(&b) => return true,
+        Ok(Some(b)) => {
+            let Some(s) = keys::get(true).and_then(|k| keys::seal(&k, &b)) else { return false };
+            if intact::write(p, &s).is_err() {
+                return false;
+            }
+        }
+        Err(_) => return false,
+    }
+    now().is_ok_and(|b| b.as_deref().is_some_and(keys::is_sealed))
 }
 
 fn file_stem(name: &str) -> &str {
@@ -219,6 +266,9 @@ pub fn load(active: Option<&Path>) {
     let _g = LOCK.lock().unwrap();
     let dir = paths::recordings_dir();
     let key = keys::get(true);
+    if key.is_none() {
+        keys::when_there(seal_plain);
+    }
     let bytes = intact::bytes(&index_path()).unwrap_or_else(|_| {
         BLOCKED.store(true, Ordering::SeqCst);
         None
@@ -424,6 +474,27 @@ pub fn delete_all() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_ordinary_index_is_encrypted_once_there_is_a_key() {
+        let d = std::env::temp_dir().join(format!("recorderctrl-seal-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("recordings.json");
+        assert!(may_be_plain(&intact::bytes(&p)));
+        std::fs::write(&p, b"[1]").unwrap();
+        std::fs::write(d.join("recordings.json.1-0.tmp"), b"[").unwrap();
+        assert!(may_be_plain(&intact::bytes(&p)));
+        keys::set_for_test([7; 32]);
+        assert!(seal_file(&p));
+        assert!(!may_be_plain(&intact::bytes(&p)) && !may_be_plain(&Err(std::io::ErrorKind::PermissionDenied.into())));
+        let sealed = std::fs::read(&p).unwrap();
+        assert_eq!(keys::open(&[7; 32], &sealed).unwrap(), b"[1]");
+        // Nothing of the ordinary file is left, and a second time changes nothing.
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1);
+        assert!(seal_file(&p) && std::fs::read(&p).unwrap() == sealed);
+        std::fs::remove_dir_all(&d).unwrap();
+        assert!(seal_file(&p), "nothing there");
+    }
 
     #[test]
     fn a_folder_that_cant_be_read_says_nothing() {

@@ -8,6 +8,7 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use aes_gcm::aead::{Aead, KeyInit};
 use rand::RngCore;
@@ -85,9 +86,62 @@ pub fn get(create: bool) -> Option<[u8; 32]> {
     key
 }
 
-/// Forgets the cached key, so the next [get] asks the keyring again ("Try again").
-pub fn reset() {
-    *KEY.lock().unwrap() = None;
+/// "Try again": asks the keyring again. The key that was found before stays when it doesn't answer.
+pub fn again() {
+    if crate::hook!("RECORDERCTRL_NO_KEYRING").ok().is_some() {
+        return;
+    }
+    let _one_at_a_time = GETTING.lock().unwrap_or_else(|e| e.into_inner());
+    if let Found::Key(k) = crate::rt::block_on(fetch()) {
+        *KEY.lock().unwrap() = Some(k);
+    }
+}
+
+/// Whether something waits for the key (see [when_there]).
+static WAITING: AtomicBool = AtomicBool::new(false);
+
+/// Without a key, what is new was saved as an ordinary file: [seal] encrypts it once the keyring answers.
+pub fn when_there(seal: fn()) {
+    if WAITING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(move || {
+        let mut wait = 5;
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(wait));
+            if !WAITING.load(Ordering::SeqCst) {
+                return;
+            }
+            if get(true).is_some() {
+                break;
+            }
+            wait = (wait * 2).min(300);
+        }
+        // (Before: what is saved meanwhile may ask for it again.)
+        if WAITING.swap(false, Ordering::SeqCst) {
+            seal();
+        }
+    });
+}
+
+/// When the app closes: the last try, but it doesn't keep you waiting.
+pub fn before_the_end(seal: fn()) {
+    if !WAITING.swap(false, Ordering::SeqCst) {
+        return;
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        if get(true).is_some() {
+            seal();
+        }
+        let _ = tx.send(());
+    });
+    let _ = rx.recv_timeout(std::time::Duration::from_secs(3));
+}
+
+#[cfg(test)]
+pub fn set_for_test(k: [u8; 32]) {
+    *KEY.lock().unwrap() = Some(k);
 }
 
 pub fn is_sealed(bytes: &[u8]) -> bool {

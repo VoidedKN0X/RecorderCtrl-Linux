@@ -154,6 +154,12 @@ pub fn load() {
     if let Ok(rd) = std::fs::read_dir(paths::recordings_dir()) {
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().to_string();
+            if name.strip_suffix(".new").is_some_and(|n| n.ends_with(SUFFIX)) {
+                // What a cut-off write left.
+                let _g = FILE_LOCK.lock().unwrap();
+                let _ = std::fs::remove_file(e.path());
+                continue;
+            }
             if !name.ends_with(SUFFIX) {
                 continue;
             }
@@ -176,7 +182,7 @@ pub fn load() {
 
 /// Tries the transcripts that couldn't be opened again.
 pub fn retry() {
-    keys::reset();
+    keys::again();
     load();
 }
 
@@ -226,7 +232,10 @@ pub fn save(t: &Transcript) -> bool {
                 return false;
             }
         let Ok(plain) = serde_json::to_vec(t) else { return false };
-        let bytes = keys::get(true).and_then(|k| keys::seal(&k, &plain)).unwrap_or(plain);
+        let bytes = keys::get(true).and_then(|k| keys::seal(&k, &plain)).unwrap_or_else(|| {
+            keys::when_there(super::recordings::seal_plain);
+            plain
+        });
         paths::write_atomic(&base, &bytes).is_ok()
     })();
     if ok {
