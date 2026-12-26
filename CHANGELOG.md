@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.18 (2026-12-26)
+
+A recording that can't be deleted completely stays in the list, and RecorderCtrl says so; before, it could disappear from the list while its file was still there (found by reading the code). No other program can start a recording any more: that takes a tap in RecorderCtrl. Turning on fingerprint unlock asks for your PIN first. Leaving the page for turning off the app lock while your PIN is still being checked now leaves the lock on. Tried on a Fairphone 6 with a test tone instead of the microphone and a stand-in for the fingerprint reader; a real finger was not tried.
+
 ## v1.0.17 (2026-12-25)
 
 A finished recording that can't be read at the moment it's saved is kept: RecorderCtrl says so and tries again at its next start. Its file was deleted before, going by the code. The keys of the PIN page stay in place while its text changes; at large text, taps could miss. New: short vibrations on tabs, switches and PIN keys, and a firmer one for a wrong PIN, in the same places as on Android. They follow the phone's own feedback setting. Not tried: a real microphone, fingerprint.
