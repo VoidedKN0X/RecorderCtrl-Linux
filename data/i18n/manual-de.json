@@ -38,5 +38,6 @@
 "What couldn't be read was not deleted.": "Was nicht gelesen werden konnte, wurde nicht gelöscht.",
 "Settings: some are back to what they were at the start, and transcribing while charging is off. Check them.": "Einstellungen: Einige sind wieder wie am Anfang, und das Transkribieren beim Laden ist aus. Prüfe sie.",
 "Recordings: all of them are still there, but some may have lost their name or bookmarks.": "Aufnahmen: Alle sind noch da, aber einige haben vielleicht ihren Namen oder ihre Lesezeichen verloren.",
-"Transcripts: one or more couldn't be read. Transcribe those recordings again.": "Transkripte: Eines oder mehrere konnten nicht gelesen werden. Transkribiere diese Aufnahmen erneut."
+"Transcripts: one or more couldn't be read. Transcribe those recordings again.": "Transkripte: Eines oder mehrere konnten nicht gelesen werden. Transkribiere diese Aufnahmen erneut.",
+ "Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor"
 }
