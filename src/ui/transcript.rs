@@ -281,7 +281,7 @@ pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
                     let (w6, file) = (w5.clone(), r5.file.clone());
                     confirm(w5.widget(), t("Delete this transcript?"), &f("The transcript of \"{name}\" is deleted. The recording stays.", &[("name", &r5.name)]), t("Delete"), true, move || {
                         let file = file.clone();
-                        std::thread::spawn(move || transcripts::delete(&file));
+                        crate::ui::recordings::not_deleted(&w6, move || transcripts::delete(&file));
                         w6.pop();
                     });
                 }),

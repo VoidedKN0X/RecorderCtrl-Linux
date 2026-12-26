@@ -444,11 +444,20 @@ pub fn rename(id: i64, name: &str) {
 }
 
 /// Deletes the recording and its transcript.
-pub fn delete(r: &Recording) {
-    let _ = std::fs::remove_file(r.path());
-    transcripts::delete_files(&r.file);
+/// False: its file or a transcript is still there (then it stays in the list too, or it would be back at the
+/// next start as if it had never been deleted).
+pub fn delete(r: &Recording) -> bool {
+    if !delete_from(&paths::recordings_dir(), &r.file) {
+        return false;
+    }
     let id = r.id;
     change(move |l| l.into_iter().filter(|x| x.id != id).collect());
+    true
+}
+
+/// The files of a recording; what is gone already counts as deleted.
+fn delete_from(dir: &Path, file: &str) -> bool {
+    transcripts::delete_files_in(dir, file) & remove(&dir.join(file))
 }
 
 /// Saves a copy to ~/Recordings/RecorderCtrl, where other apps can see it. Returns its path.
@@ -508,6 +517,23 @@ mod tests {
         std::fs::write(&part, [7u8; 44]).unwrap();
         assert_eq!(add(&part, "One", 1, &[]).unwrap_err(), NotAdded::Empty);
         assert!(!part.exists());
+    }
+
+    #[test]
+    fn a_half_delete_is_finished_the_next_time() {
+        let d = std::env::temp_dir().join(format!("recorderctrl-half-{}", std::process::id()));
+        // A folder with something in it can't be deleted as a file, by nobody.
+        let words = d.join("rec_1.m4a.transcript.json");
+        std::fs::create_dir_all(words.join("x")).unwrap();
+        for f in ["rec_1.m4a", "rec_2.m4a"] {
+            std::fs::write(d.join(f), b"x").unwrap();
+        }
+        assert!(!delete_from(&d, "rec_1.m4a") && !d.join("rec_1.m4a").exists());
+        std::fs::remove_dir_all(&words).unwrap();
+        std::fs::write(&words, b"{}").unwrap();
+        assert!(delete_from(&d, "rec_1.m4a") && delete_from(&d, "rec_1.m4a"));
+        assert!(!words.exists() && d.join("rec_2.m4a").exists());
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

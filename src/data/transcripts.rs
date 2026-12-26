@@ -263,20 +263,32 @@ pub fn unread_file() -> PathBuf {
 }
 
 /// Deletes a recording's transcript with every temporary or set-aside copy of it.
-pub fn delete_files(recording_file: &str) {
-    let _g = FILE_LOCK.lock().unwrap();
-    let prefix = format!("{recording_file}{SUFFIX}");
-    if let Ok(rd) = std::fs::read_dir(paths::recordings_dir()) {
-        for e in rd.flatten() {
-            if e.file_name().to_string_lossy().starts_with(&prefix) {
-                let _ = std::fs::remove_file(e.path());
-            }
-        }
-    }
+/// False: one of them is still there.
+pub fn delete_files(recording_file: &str) -> bool {
+    delete_files_in(&paths::recordings_dir(), recording_file)
 }
 
-pub fn delete(recording_file: &str) {
-    delete_files(recording_file);
+pub fn delete_files_in(dir: &std::path::Path, recording_file: &str) -> bool {
+    let _g = FILE_LOCK.lock().unwrap();
+    let prefix = format!("{recording_file}{SUFFIX}");
+    let rd = match std::fs::read_dir(dir) {
+        Ok(rd) => rd,
+        Err(e) => return e.kind() == std::io::ErrorKind::NotFound,
+    };
+    let mut ok = true;
+    for e in rd.flatten() {
+        if e.file_name().to_string_lossy().starts_with(&prefix) {
+            ok &= super::recordings::remove(&e.path());
+        }
+    }
+    ok
+}
+
+/// False: it (or a copy that was kept of it) is still there.
+pub fn delete(recording_file: &str) -> bool {
+    if !delete_files(recording_file) {
+        return false;
+    }
     if let Some(m) = SEARCH.lock().unwrap().as_mut() {
         m.remove(recording_file);
     }
@@ -284,6 +296,7 @@ pub fn delete(recording_file: &str) {
         u.remove(recording_file);
     }
     events::send(Event::Transcripts);
+    true
 }
 
 /// Whether a recording has a transcript (or one kept aside). Reads the folder.

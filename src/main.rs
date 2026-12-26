@@ -214,6 +214,9 @@ fn install_actions(app: &adw::Application) {
             activate(&a, true, vec![ui::window::Pending::RecordingsTab]);
         }
     });
+    // Test builds only (RECORDERCTRL_STEPS): any program on the bus can call an action, and a recording is started
+    // by hand in the app.
+    #[cfg(feature = "testhooks")]
     simple("rec-start", rec::recorder::start);
     simple("rec-pause", rec::recorder::pause);
     simple("rec-resume", rec::recorder::resume);

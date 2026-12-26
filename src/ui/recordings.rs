@@ -391,18 +391,25 @@ pub fn share(win: &Window, r: &Recording) {
     );
 }
 
+/// Runs [delete] on a thread of its own, and says so when it (partly) failed.
+pub fn not_deleted(win: &Window, delete: impl FnOnce() -> bool + Send + 'static) {
+    let w = win.clone();
+    glib::spawn_future_local(async move {
+        if !gio::spawn_blocking(delete).await.unwrap_or(false) {
+            w.toast(t("Couldn't delete everything. Is this phone's storage full or read-only?"));
+        }
+    });
+}
+
 pub fn delete(win: &Window, r: &Recording) {
-    let r = r.clone();
+    let (w, r) = (win.clone(), r.clone());
     confirm(win.widget(), t("Delete this recording?"), &f("\"{name}\" is deleted from RecorderCtrl. Copies you saved or shared are not affected.", &[("name", &r.name)]), t("Delete"), true, move || {
         player::forget(r.id);
         if transcribe::job().is_some_and(|j| j.recording_id == r.id) {
             transcribe::cancel();
         }
         let r = r.clone();
-        std::thread::spawn(move || {
-            recordings::delete(&r);
-            transcripts::delete(&r.file);
-        });
+        not_deleted(&w, move || recordings::delete(&r) && transcripts::delete(&r.file));
     });
 }
 

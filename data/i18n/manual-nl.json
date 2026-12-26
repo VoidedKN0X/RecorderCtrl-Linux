@@ -1,4 +1,5 @@
 {
+"Couldn't delete everything. Is this phone's storage full or read-only?": "Niet alles kon verwijderd worden. Is de opslag van deze telefoon vol of alleen-lezen?",
 "This recording can't be read right now. It's kept, and RecorderCtrl tries again the next time it starts.": "Deze opname kan nu niet gelezen worden. Ze blijft bewaard, en RecorderCtrl probeert het opnieuw bij de volgende start.",
 "No sound is coming in": "Er komt geen geluid binnen",
 "This phone's sound service isn't sending any sound, so nothing is being recorded now. What was recorded before is kept when you stop.": "De geluidsdienst van deze telefoon stuurt geen geluid, dus er wordt nu niets opgenomen. Wat al opgenomen was, blijft bewaard als je stopt.",
