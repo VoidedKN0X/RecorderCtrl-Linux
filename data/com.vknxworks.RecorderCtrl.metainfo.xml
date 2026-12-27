@@ -92,6 +92,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.19" date="2026-12-27">
+      <description>
+        <p>When the app lock comes on while your PIN is being checked or while "Turn off app lock" is still at work, the lock now stays on and the PIN is asked again; before, the lock could go off anyway (found by reading the code). Unlocking with your fingerprint: the app asks for your finger on every lock while it is in front, stops asking when you leave it, and tries once more when another program has the reader. Before, the reader could stay busy after you left, so that nothing else could use it. After this update the app asks for your PIN once before your fingerprint opens it again. Saving a recording or your settings to a file that exists already no longer leaves a cut-off file when the phone's storage is full. When the app locks while you are changing your PIN and a finger opens it again, the current PIN is asked first once more; before, a new PIN could be set without it. When you turn on "Unlock with fingerprint" and leave Settings before you touch the reader, the question for your finger ends; before, it went on, and a later touch still turned it on. The dots of a long PIN fit on the screen with very large text too, and the delete key of the PIN page has a name for screen readers. Short messages at the bottom are no longer broken inside a word, and long ones stay inside their frame. With very large text, pages are no longer wider than the screen: long words go on a second line.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.19</url>
+    </release>
     <release version="1.0.18" date="2026-12-26">
       <description>
         <p>A recording that can't be deleted completely stays in the list, and RecorderCtrl says so; before, it could disappear from the list while its file was still there (found by reading the code). No other program can start a recording any more: that takes a tap in RecorderCtrl. Turning on fingerprint unlock asks for your PIN first. Leaving the page for turning off the app lock while your PIN is still being checked now leaves the lock on. Tried on a Fairphone 6 with a test tone instead of the microphone and a stand-in for the fingerprint reader; a real finger was not tried.</p>
