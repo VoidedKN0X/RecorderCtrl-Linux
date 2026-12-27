@@ -44,6 +44,7 @@ impl Window {
         toasts.set_child(Some(&nav));
         let win = adw::ApplicationWindow::builder().application(app).title("RecorderCtrl").default_width(400).default_height(800).width_request(360).height_request(294).build();
         crate::ui::cover::install(&win, &toasts);
+        crate::ui::widgets::watch_press(&win);
         // Closed screens and dialogs are freed (release.rs).
         crate::ui::release::watch(&win, &nav);
         win.connect_close_request(|_| {
@@ -112,7 +113,7 @@ impl Window {
         // Fewer characters a line when the text is large, or the message is measured wider than the
         // screen, too low for its lines, and the first and last line are cut off.
         let chars = (30.0 * 98304.0 / gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()).max(98304) as f64) as i32;
-        let label = gtk::Label::builder().label(t).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(chars).justify(gtk::Justification::Center).build();
+        let label = gtk::Label::builder().label(t).wrap(t.chars().count() as i32 > chars).wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(chars).justify(gtk::Justification::Center).build();
         toast.set_custom_title(Some(&label));
         toast.set_timeout(4);
         self.lift_toasts();

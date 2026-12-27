@@ -218,7 +218,7 @@ fn save_file(win: &Window, name: &str, text: String) {
     let w = win.clone();
     d.save(Some(win.widget()), gio::Cancellable::NONE, move |res| {
         let Ok(file) = res else { return };
-        let ok = file.path().is_some_and(|p| std::fs::write(p, text.as_bytes()).is_ok());
+        let ok = file.path().is_some_and(|p| crate::data::save_as::write(&p, text.as_bytes()).is_ok());
         w.toast(if ok { t("Saved") } else { t("Couldn't save the file") });
     });
 }
@@ -417,6 +417,7 @@ pub fn page(win: &Window, id: i64) -> adw::NavigationPage {
         })
     };
     load();
+    let load: Rc<dyn Fn()> = crate::ui::widgets::gently(load);
     for e in [Event::Transcripts, Event::Recordings] {
         let load = load.clone();
         events::on(e, &content, move || load());

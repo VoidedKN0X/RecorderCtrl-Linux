@@ -71,6 +71,7 @@ Part of the Ctrl series by VKNXWorks.
   blurred with Reduce transparency).
   Dark and light follow Phosh's dark-style setting or your choice (System, Light, Dark, Black: Black
   keeps a true-black background). System fonts only; the app icon is the Android one
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They follow the phone's own feedback setting (feedbackd): on silent nothing vibrates. The app has no switch of its own for them.
 - A hidden easter egg
 
 ## Install

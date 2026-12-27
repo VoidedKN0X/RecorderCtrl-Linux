@@ -203,7 +203,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     inside.set_halign(gtk::Align::Center);
     inside.set_valign(gtk::Align::Center);
     let time = gtk::Label::builder().css_classes(["hero-number"]).build();
-    let status = gtk::Label::builder().css_classes(["hero-status"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(16).build();
+    let status = gtk::Label::builder().css_classes(["hero-status"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).max_width_chars(16).build();
     inside.append(&time);
     inside.append(&status);
     let ov = gtk::Overlay::new();
@@ -211,7 +211,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     ov.add_overlay(&inside);
     ov.set_halign(gtk::Align::Center);
     hero.append(&ov);
-    let line = gtk::Label::builder().css_classes(["hero-line"]).wrap(true).justify(gtk::Justification::Center).build();
+    let line = gtk::Label::builder().css_classes(["hero-line"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).build();
     let sub = gtk::Label::builder().css_classes(["hero-sub"]).build();
     hero.append(&line);
     hero.append(&sub);
@@ -220,8 +220,8 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     hero.append(&levels);
     root.append(&hero);
 
-    let buttons = hbox(10);
-    buttons.set_homogeneous(false);
+    // One row; with large text "Stop and save" goes under the others.
+    let buttons = adw::WrapBox::builder().child_spacing(10).line_spacing(10).wrap_policy(adw::WrapPolicy::Minimum).justify(adw::JustifyMode::Fill).justify_last_line(true).build();
     root.append(&buttons);
     let record = big_button("audio-input-microphone-symbolic", t("Record"), true);
     let discard = gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(t("Discard")).css_classes(["big-square", "outline-button", "danger-icon"]).build();
@@ -229,9 +229,13 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     let stop = big_button("media-playback-stop-symbolic", t("Stop and save"), true);
     let saving = big_button("media-playback-stop-symbolic", t("Saving"), false);
     saving.set_sensitive(false);
-    for b in [&record, &discard, &pause, &stop, &saving] {
-        buttons.append(b);
-    }
+    let running = hbox(10);
+    running.append(&discard);
+    running.append(&pause);
+    buttons.append(&record);
+    buttons.append(&running);
+    buttons.append(&stop);
+    buttons.append(&saving);
     let bookmark = wide_button("bookmark-new-symbolic", t("Add bookmark"), false, recorder::bookmark);
     bookmark.set_margin_top(2);
     root.append(&bookmark);
@@ -266,7 +270,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
     let low_space = Rc::new(Cell::new(false));
     let refresh: Rc<dyn Fn()> = {
         let (warnings, time, status, line, sub, ring_da, fraction, levels) = (warnings.clone(), time.clone(), status.clone(), line.clone(), sub.clone(), ring_da.clone(), fraction.clone(), levels.clone());
-        let (record, discard, pause, stop, saving, bookmark, hint, low_space) = (record.clone(), discard.clone(), pause.clone(), stop.clone(), saving.clone(), bookmark.clone(), hint.clone(), low_space.clone());
+        let (record, running, pause, stop, saving, bookmark, hint, low_space) = (record.clone(), running.clone(), pause.clone(), stop.clone(), saving.clone(), bookmark.clone(), hint.clone(), low_space.clone());
         Rc::new(move || {
             let st = recorder::state();
             let s = settings::load();
@@ -310,8 +314,7 @@ pub fn panel(win: &Window, show_quality: bool, on_saved: Rc<dyn Fn(Recording)>) 
             sub.set_visible(!st.bookmarks.is_empty());
             levels.queue_draw();
             record.set_visible(st.status == Status::Idle);
-            discard.set_visible(st.active());
-            pause.set_visible(st.active());
+            running.set_visible(st.active());
             if st.status == Status::Recording {
                 set_big_button(&pause, "media-playback-pause-symbolic", t("Pause"));
             } else {

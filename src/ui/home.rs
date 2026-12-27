@@ -47,7 +47,7 @@ pub fn tab_title(title: &str, label: Option<&str>) -> gtk::Box {
     if let Some(l) = label {
         b.append(&ctrl_label(l));
     }
-    b.append(&gtk::Label::builder().label(title).xalign(0.0).css_classes(["tab-title"]).wrap(true).build());
+    b.append(&gtk::Label::builder().label(title).xalign(0.0).css_classes(["tab-title"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build());
     b
 }
 
@@ -64,6 +64,7 @@ fn floating_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'s
         let img = gtk::Image::from_icon_name(icon_name);
         img.set_pixel_size(20);
         let label = gtk::Label::builder().label(*title).css_classes(["ctrl-tab-label"]).build();
+        crate::ui::fit::number(&label, 200);
         let inner = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         inner.set_halign(gtk::Align::Center);
         inner.append(&img);
@@ -102,7 +103,8 @@ fn floating_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'s
 }
 
 pub fn page(win: &Window) -> adw::NavigationPage {
-    let stack = adw::ViewStack::new();
+    // (A page that is not shown says nothing about how wide the shown one is.)
+    let stack = adw::ViewStack::builder().hhomogeneous(false).build();
     let tabs = [("record", t("Record"), "audio-input-microphone-symbolic"), ("recordings", t("Recordings"), "recorderctrl-graphic-eq-symbolic")];
     for (name, title, icon) in tabs {
         let content: gtk::Widget = match name {

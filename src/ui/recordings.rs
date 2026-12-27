@@ -121,6 +121,7 @@ pub fn view(win: &Window) -> gtk::Widget {
             rebuild();
         });
     }
+    let rebuild = crate::ui::widgets::gently(rebuild);
     for e in [Event::Recordings, Event::Transcripts, Event::Recorder] {
         let rebuild = rebuild.clone();
         events::on(e, &list, move || rebuild());
@@ -223,12 +224,12 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
     top.append(&play);
     let text = vbox(2);
     text.set_hexpand(true);
-    let name = gtk::Label::builder().label(&r.name).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build();
+    let name = gtk::Label::builder().label(&r.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build();
     text.append(&name);
     // Easter egg: a recording of exactly 4:20 or 13:37 gets a wink.
     let wink = if r.duration_ms / 1000 == 260 || r.duration_ms / 1000 == 817 { " 😉" } else { "" };
     let meta = format!("{} · {}{wink} · {}", when_text(r.created_at), format_duration(r.duration_ms, false), size_text(r.size_bytes));
-    text.append(&gtk::Label::builder().label(&meta).xalign(0.0).wrap(true).css_classes(["mono", "dim-label"]).build());
+    text.append(&gtk::Label::builder().label(&meta).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["mono", "dim-label"]).build());
     top.append(&text);
     if has_transcript {
         let i = icon("recorderctrl-subtitles-symbolic", 18, &["dim-label"]);

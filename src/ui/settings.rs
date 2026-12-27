@@ -9,7 +9,7 @@ use gtk::{gio, glib};
 
 use crate::data::backup::{self, BackupError};
 use crate::data::settings::{self, Mic, Quality, Source, LOCK_TIMEOUTS};
-use crate::data::lock;
+use crate::data::{fprint, lock};
 use crate::events::{self, Event};
 use crate::i18n::{f, t};
 use crate::rt;
@@ -36,26 +36,24 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         clear(&c);
         build(&w, &c);
     });
+    let (w, c) = (win.clone(), col.clone());
+    let again = crate::ui::widgets::gently(Rc::new(move || {
+        let sc = || c.ancestor(gtk::ScrolledWindow::static_type()).and_downcast::<gtk::ScrolledWindow>();
+        let scroll = sc().map(|s| s.vadjustment().value());
+        clear(&c);
+        build(&w, &c);
+        if let (Some(s), Some(v)) = (sc(), scroll) {
+            glib::idle_add_local_once(move || s.vadjustment().set_value(v));
+        }
+    }));
+    let last = Rc::new(std::cell::Cell::new((models::importing().is_some(), transcribe::job().is_some())));
     for e in [Event::Model, Event::Settings, Event::Transcribe] {
-        let (w, c) = (win.clone(), col.clone());
-        let last = std::cell::Cell::new((models::importing().is_some(), transcribe::job().is_some()));
+        let (again, last) = (again.clone(), last.clone());
         events::on(e, &col, move || {
             // A transcription's progress doesn't change anything here; its start and end do.
             let now = (models::importing().is_some(), transcribe::job().is_some());
-            if e == Event::Transcribe && last.get() == now {
-                return;
-            }
-            last.set(now);
-            let scroll = c.ancestor(gtk::ScrolledWindow::static_type()).and_then(|s| s.downcast::<gtk::ScrolledWindow>().ok()).map(|s| s.vadjustment().value());
-            clear(&c);
-            build(&w, &c);
-            if let Some(v) = scroll {
-                let c2 = c.clone();
-                glib::idle_add_local_once(move || {
-                    if let Some(s) = c2.ancestor(gtk::ScrolledWindow::static_type()).and_then(|s| s.downcast::<gtk::ScrolledWindow>().ok()) {
-                        s.vadjustment().set_value(v);
-                    }
-                });
+            if last.replace(now) != now || e != Event::Transcribe {
+                again();
             }
         });
     }
@@ -285,7 +283,7 @@ fn backup_group(win: &Window, col: &gtk::Box) {
                 let Ok(file) = res else { return };
                 let now = glib::DateTime::now_local().ok().and_then(|d| d.format_iso8601().ok()).map(|s| s.to_string()).unwrap_or_default();
                 let text = backup::export(&settings::load(), &now);
-                let ok = file.path().is_some_and(|p| std::fs::write(p, text).is_ok());
+                let ok = file.path().is_some_and(|p| crate::data::save_as::write(&p, text.as_bytes()).is_ok());
                 w2.toast(if ok { t("Settings exported") } else { t("Couldn't write the file. Nothing was exported.") });
             });
         }));
@@ -370,8 +368,8 @@ fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
                     return;
                 }
                 // (Left without the PIN: this page is built again, with the row off.)
-                let (w2, at) = (w.clone(), lock::locks());
-                crate::ui::lock::before_fingerprint(&w, Rc::new(move || {
+                let w2 = w.clone();
+                crate::ui::lock::before_fingerprint(&w, Rc::new(move |at| {
                     if lock::locks() != at {
                         return;
                     }
@@ -379,7 +377,11 @@ fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
                     let w = w2.clone();
                     w.toast(t("Touch the fingerprint sensor"));
                     rt::spawn_local(async move {
-                        let ok = lock::verify_fingerprint_since(at).await && rt::run(lock::enable_fingerprint()).await;
+                        let front = w.widget().clone();
+                        let stays = crate::ui::lock::page_stays(&w);
+                        let matched = fprint::ask(None, || lock::locks() == at && front.is_active() && stays()).await == fprint::Answer::Match;
+                        let fingers = if matched { fprint::fingers().await } else { None };
+                        let ok = lock::locks() == at && rt::run(lock::enable_fingerprint(fingers)).await;
                         if lock::locks() != at {
                             return;
                         }
@@ -395,7 +397,7 @@ fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
             let fp2 = fp.clone();
             fp.set_sensitive(false);
             rt::spawn_local(async move {
-                let have = lock::fingerprint_available().await;
+                let have = fprint::available().await;
                 fp2.set_sensitive(have);
                 if !have {
                     fp2.set_subtitle(t("Set up a fingerprint on this phone first"));

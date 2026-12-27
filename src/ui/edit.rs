@@ -124,8 +124,8 @@ fn body(win: &Window, r: &Recording) -> gtk::Box {
     let start = Rc::new(Cell::new(0i64));
     let end = Rc::new(Cell::new(dur));
     let busy = Rc::new(Cell::new(false));
-    col.append(&gtk::Label::builder().label(&r.name).xalign(0.0).wrap(true).css_classes(["title-3"]).build());
-    let selection = gtk::Label::builder().xalign(0.0).css_classes(["mono", "dim-label"]).build();
+    col.append(&gtk::Label::builder().label(&r.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["title-3"]).build());
+    let selection = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["mono", "dim-label"]).build();
     col.append(&selection);
     let start_l = gtk::Label::new(None);
     let end_l = gtk::Label::new(None);

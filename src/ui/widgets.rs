@@ -17,6 +17,67 @@ pub fn label(text: &str, classes: &[&str]) -> gtk::Label {
     l
 }
 
+thread_local! {
+    static WAITING: std::cell::RefCell<Vec<std::rc::Weak<dyn Fn()>>> = const { std::cell::RefCell::new(vec![]) };
+    static PRESSED: std::cell::Cell<Option<std::time::Instant>> = const { std::cell::Cell::new(None) };
+}
+
+/// Sees when a finger or a mouse button goes down on the window and up again, and takes nothing.
+pub fn watch_press(win: &impl IsA<gtk::Widget>) {
+    use gtk::gdk::EventType::*;
+    let c = gtk::EventControllerLegacy::new();
+    c.set_propagation_phase(gtk::PropagationPhase::Capture);
+    c.connect_event(|_, e| {
+        match e.event_type() {
+            ButtonPress | TouchBegin => PRESSED.set(Some(std::time::Instant::now())),
+            ButtonRelease | TouchEnd | TouchCancel => {
+                PRESSED.set(None);
+                draw_waiting();
+            }
+            _ => {}
+        }
+        glib::Propagation::Proceed
+    });
+    win.add_controller(c);
+}
+
+/// What waited for the finger, once the click itself is dealt with. That takes a moment: a switch slides over
+/// first and only then says that it was tapped, and one that is gone by then says nothing. 300 ms are enough for that.
+fn draw_waiting() {
+    glib::timeout_add_local_once(std::time::Duration::from_millis(300), || {
+        for draw in WAITING.with(|l| l.take()) {
+            if let Some(draw) = draw.upgrade() {
+                after_press(&draw);
+            }
+        }
+    });
+}
+
+/// `draw` as [after_press] runs it.
+pub fn gently(draw: Rc<dyn Fn()>) -> Rc<dyn Fn()> {
+    Rc::new(move || after_press(&draw))
+}
+
+/// A finger is on the window. (One that never went up, as far as the window saw, counts for 15 s.)
+fn pressed() -> bool {
+    PRESSED.get().is_some_and(|t| t.elapsed().as_secs() < 15)
+}
+
+/// Runs `draw`, which makes a page's cards anew: now, or as soon as no finger is down. (The button under the finger would go
+/// with its card, and that tap did nothing.)
+fn after_press(draw: &Rc<dyn Fn()>) {
+    if !pressed() {
+        return draw();
+    }
+    let draw = Rc::downgrade(draw);
+    WAITING.with(|l| {
+        let mut l = l.borrow_mut();
+        if !l.iter().any(|d| d.ptr_eq(&draw)) {
+            l.push(draw);
+        }
+    });
+}
+
 pub fn vbox(spacing: i32) -> gtk::Box {
     gtk::Box::new(gtk::Orientation::Vertical, spacing)
 }
@@ -203,6 +264,29 @@ pub fn flat(text: &str, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     b
 }
 
+/// The buttons of a question show their whole text, on two lines when it's long in large text.
+fn whole_buttons(w: &gtk::Widget) {
+    if let Some(l) = w.downcast_ref::<gtk::Button>().and_then(|b| b.child()).and_downcast::<gtk::Label>() {
+        l.set_ellipsize(gtk::pango::EllipsizeMode::None);
+        l.set_wrap(true);
+        l.set_justify(gtk::Justification::Center);
+        // (The dialog counts with one line: the room for a second one is asked for when its width is known.)
+        l.add_tick_callback(|l, _| {
+            if l.width() == 0 {
+                return glib::ControlFlow::Continue;
+            }
+            l.set_height_request(l.measure(gtk::Orientation::Vertical, l.width()).1);
+            glib::ControlFlow::Break
+        });
+        return;
+    }
+    let mut c = w.first_child();
+    while let Some(ch) = c {
+        whole_buttons(&ch);
+        c = ch.next_sibling();
+    }
+}
+
 /// A confirmation dialog (ConfirmDialog in Ui.kt).
 pub fn confirm(parent: &impl IsA<gtk::Widget>, title: &str, body: &str, confirm_label: &str, danger: bool, on: impl Fn() + 'static) {
     let d = adw::AlertDialog::new(Some(title), Some(body));
@@ -214,6 +298,7 @@ pub fn confirm(parent: &impl IsA<gtk::Widget>, title: &str, body: &str, confirm_
             on();
         }
     });
+    d.connect_map(|d| whole_buttons(d.upcast_ref()));
     d.present(Some(parent));
     auto_respond(&d);
 }
@@ -274,7 +359,7 @@ pub fn message_view(icon_name: &str, title: &str, body: Option<&str>, action: Op
     i.set_hexpand(true);
     tile.append(&i);
     b.append(&tile);
-    let tl = gtk::Label::builder().label(title).wrap(true).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build();
+    let tl = gtk::Label::builder().label(title).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build();
     tl.set_margin_top(4);
     b.append(&tl);
     if let Some(body) = body {
@@ -392,6 +477,7 @@ pub fn text_input_dialog(parent: &impl IsA<gtk::Widget>, title: &str, field: &st
             on(e.text().to_string());
         }
     });
+    d.connect_map(|d| whole_buttons(d.upcast_ref()));
     d.present(Some(parent));
     lb.grab_focus();
 }
@@ -424,6 +510,7 @@ pub fn square_button(icon_name: &str, tooltip: &str, on: impl Fn() + 'static) ->
 pub fn wide_button(icon_name: &str, text: &str, accent: bool, on: impl Fn() + 'static) -> gtk::Button {
     let content = adw::ButtonContent::builder().icon_name(icon_name).label(text).build();
     let b = gtk::Button::builder().child(&content).css_classes([if accent { "accent-button" } else { "outline-button" }]).build();
+    crate::ui::fit::button(&b);
     b.connect_clicked(move |_| on());
     b
 }
