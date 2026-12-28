@@ -93,6 +93,11 @@ pub fn view(win: &Window) -> gtk::Widget {
             cards.borrow_mut().clear();
             let job = transcribe::job();
             shown_job.set(job.as_ref().map(|j| j.recording_id));
+            if all.is_empty() && !recordings::loaded() {
+                // Not read yet: the keyring can take its time, or asks for its password.
+                list.append(&gtk::Spinner::builder().spinning(true).width_request(32).height_request(32).halign(gtk::Align::Center).margin_top(48).build());
+                return;
+            }
             if all.is_empty() {
                 list.append(&message_view("recorderctrl-graphic-eq-symbolic", t("No recordings yet"), Some(t("Recordings you make in the Record tab show up here.")), None));
                 return;
