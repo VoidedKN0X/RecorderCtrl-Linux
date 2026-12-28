@@ -41,5 +41,6 @@
 "Settings: some are back to what they were at the start, and transcribing while charging is off. Check them.": "Réglages : certains sont revenus à leur état initial, et la transcription pendant la charge est désactivée. Vérifiez-les.",
 "Recordings: all of them are still there, but some may have lost their name or bookmarks.": "Enregistrements : ils sont tous là, mais certains ont peut-être perdu leur nom ou leurs repères.",
 "Transcripts: one or more couldn't be read. Transcribe those recordings again.": "Transcriptions : une ou plusieurs n'ont pas pu être lues. Transcrivez à nouveau ces enregistrements.",
- "Touch the fingerprint sensor": "Touchez le capteur d'empreintes"
+ "Touch the fingerprint sensor": "Touchez le capteur d'empreintes",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Il n’est pas certain que le nouveau code PIN soit enregistré. Saisissez-le à nouveau. En attendant, l’un ou l’autre code peut ouvrir l’app."
 }

@@ -40,5 +40,6 @@
 "Settings: some are back to what they were at the start, and transcribing while charging is off. Check them.": "Instellingen: sommige staan weer zoals in het begin, en transcriberen tijdens het opladen staat uit. Kijk ze na.",
 "Recordings: all of them are still there, but some may have lost their name or bookmarks.": "Opnamen: ze zijn er allemaal nog, maar sommige zijn misschien hun naam of bladwijzers kwijt.",
 "Transcripts: one or more couldn't be read. Transcribe those recordings again.": "Transcripties: een of meer konden niet worden gelezen. Transcribeer die opnamen opnieuw.",
- "Touch the fingerprint sensor": "Raak de vingerafdruksensor aan"
+ "Touch the fingerprint sensor": "Raak de vingerafdruksensor aan",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Het is niet duidelijk of de nieuwe pincode bewaard is. Voer ze opnieuw in. Tot dat lukt, kan elk van beide pincodes de app openen."
 }
