@@ -228,6 +228,8 @@ fn merged(mut saved: Vec<Recording>, recovered: &[(PathBuf, Vec<Recording>)]) ->
             .map(|cur| match old.iter().find(|o| o.file == cur.file) {
                 // Only over an entry rebuilt from its file (named after it), never over a name chosen since.
                 Some(was) if cur.name == file_stem(&cur.file) => was.clone(),
+                // Named since: that name stays, and it gets its bookmarks and date back.
+                Some(was) if cur.bookmarks.is_empty() => Recording { created_at: was.created_at, bookmarks: was.bookmarks.clone(), ..cur },
                 _ => cur,
             })
             .collect();
@@ -517,6 +519,18 @@ mod tests {
         std::fs::write(&part, [7u8; 44]).unwrap();
         assert_eq!(add(&part, "One", 1, &[]).unwrap_err(), NotAdded::Empty);
         assert!(!part.exists());
+    }
+
+    #[test]
+    fn a_name_chosen_without_the_index_keeps_the_bookmarks() {
+        let rec = |file: &str, name: &str, at: i64, marks: &[i64]| Recording { id: at, file: file.into(), name: name.into(), created_at: at, duration_ms: 9000, size_bytes: 5, mime: "audio/mp4".into(), bookmarks: marks.to_vec() };
+        let old = vec![(PathBuf::new(), vec![rec("rec_1.m4a", "Monday", 1, &[1500]), rec("rec_2.m4a", "Tuesday", 2, &[2500]), rec("rec_3.m4a", "Gone", 3, &[])])];
+        // Rebuilt from the files; the first one was given a name since, the third isn't in the list any more.
+        let all = merged(vec![rec("rec_1.m4a", "My name", 11, &[]), rec("rec_2.m4a", "rec_2", 12, &[]), rec("rec_4.m4a", "New", 14, &[700])], &old);
+        assert_eq!(all[0], Recording { id: 11, ..rec("rec_1.m4a", "My name", 1, &[1500]) });
+        assert_eq!(all[1], rec("rec_2.m4a", "Tuesday", 2, &[2500]));
+        assert_eq!(all[2], rec("rec_4.m4a", "New", 14, &[700]));
+        assert_eq!(all[3].file, "rec_3.m4a");
     }
 
     #[test]
