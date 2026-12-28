@@ -171,6 +171,7 @@ fn line_dialog(win: &Window, r: &Recording, index: usize, line: &Segment) {
     view.buffer().set_text(line.text.trim());
     view.update_property(&[gtk::accessible::Property::Label(t("Text of this line"))]);
     let frame = gtk::ScrolledWindow::builder().child(&view).min_content_height(120).max_content_height(260).propagate_natural_height(true).css_classes(["card"]).overflow(gtk::Overflow::Hidden).hscrollbar_policy(gtk::PolicyType::Never).build();
+    crate::ui::widgets::follows_width(&view);
     let col = vbox(10);
     let head = hbox(10);
     let (r2, ms) = (r.clone(), line.start_ms);
