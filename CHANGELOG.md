@@ -4,6 +4,11 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.20 (2026-12-28)
+
+Play on a recording further down the list no longer makes the page jump up to the first ones.
+- **Fixed:** A page could keep old contents until your next touch, when the end of a touch was missed.
+
 ## v1.0.19 (2026-12-27)
 
 When the app lock comes on while your PIN is being checked or while "Turn off app lock" is still at work, the lock now stays on and the PIN is asked again; before, the lock could go off anyway (found by reading the code). Unlocking with your fingerprint: the app asks for your finger on every lock while it is in front, stops asking when you leave it, and tries once more when another program has the reader. Before, the reader could stay busy after you left, so that nothing else could use it. After this update the app asks for your PIN once before your fingerprint opens it again. Saving a recording or your settings to a file that exists already no longer leaves a cut-off file when the phone's storage is full. When the app locks while you are changing your PIN and a finger opens it again, the current PIN is asked first once more; before, a new PIN could be set without it. When you turn on "Unlock with fingerprint" and leave Settings before you touch the reader, the question for your finger ends; before, it went on, and a later touch still turned it on. The dots of a long PIN fit on the screen with very large text too, and the delete key of the PIN page has a name for screen readers. Short messages at the bottom are no longer broken inside a word, and long ones stay inside their frame. With very large text, pages are no longer wider than the screen: long words go on a second line.
