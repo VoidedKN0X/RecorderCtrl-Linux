@@ -4,6 +4,12 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.23 (2026-12-29)
+
+on "Trim or cut" both handles follow your finger, also to the right. Before, the start could only be set with the + button: pulled slowly it stayed at the beginning, pulled quickly the page closed. Swiping back from the left edge still works above and below the handles.
+
+Checked on a PC with the phone's system and a stand-in for a finger: both handles, slowly and quickly, close together, in two text sizes, and the length of the piece that is kept. On a Fairphone 6, with made-up recordings and a test build of the same code: update from 1.0.22 with a PIN, a wrong PIN refused, trimming with the buttons, large text. Not tried: a real finger and the real microphone with this version.
+
 ## v1.0.22 (2026-12-29)
 
 Two recordings copied into the app's folder by hand at the very same moment are now two separate ones. Before, they shared one number inside the app, so that both could open together and renaming or deleting could meet the wrong one (found by reading the code).

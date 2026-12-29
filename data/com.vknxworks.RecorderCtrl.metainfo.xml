@@ -92,6 +92,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.23" date="2026-12-29">
+      <description>
+        <p>On "Trim or cut" both handles follow your finger, also to the right. Before, the start could only be set with the + button: pulled slowly it stayed at the beginning, pulled quickly the page closed. Swiping back from the left edge still works above and below the handles.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.23</url>
+    </release>
     <release version="1.0.22" date="2026-12-29">
       <description>
         <p>Two recordings copied into the app's folder by hand at the very same moment are now two separate ones. Before, they shared one number inside the app, so that both could open together and renaming or deleting could meet the wrong one (found by reading the code).</p>
