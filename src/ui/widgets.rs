@@ -127,6 +127,7 @@ pub fn group(title: Option<&str>, footer: Option<&str>) -> adw::PreferencesGroup
     if let Some(t) = title {
         // SectionLabel: mono, upper case, in the muted tone.
         g.set_title(&glib::markup_escape_text(&t.to_uppercase()));
+        wrap_title(g.upcast_ref());
     }
     g.add_css_class("ctrl-group");
     if let Some(f) = footer {
@@ -399,6 +400,23 @@ impl SheetAction {
     }
     pub fn danger(label: &str, icon: &'static str, on: impl Fn() + 'static) -> Self {
         SheetAction { label: label.into(), icon, destructive: true, on: Box::new(on) }
+    }
+}
+
+/// A long heading goes over two lines (GTK's own cuts it off with "…").
+fn wrap_title(w: &gtk::Widget) {
+    let mut c = w.first_child();
+    while let Some(ch) = c {
+        match ch.downcast_ref::<gtk::Label>() {
+            Some(l) if l.has_css_class("heading") => {
+                l.set_ellipsize(gtk::pango::EllipsizeMode::None);
+                l.set_wrap(true);
+                l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            }
+            Some(_) => {}
+            None => wrap_title(&ch),
+        }
+        c = ch.next_sibling();
     }
 }
 

@@ -340,7 +340,7 @@ fn import_question(win: &Window, b: backup::Backup) {
 }
 
 fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
-    let g = group(Some(t("Privacy and security")), Some(t("RecorderCtrl works fully offline: it has no internet permission, analytics or tracking. Recordings stay in its private storage until you share them or save a copy.")));
+    let g = group(Some(t("Privacy and security")), Some(t("RecorderCtrl works fully offline: it never connects to the internet, and has no analytics or tracking. Recordings stay in its private storage until you share them or save a copy.")));
     let w = win.clone();
     g.add(&switch_row(t("App lock"), Some(t("Ask for an app PIN (and optionally your fingerprint) when opening RecorderCtrl. A recording that's running keeps going.")), Some("system-lock-screen-symbolic"), lock::enabled(), move |on| {
         if on {
