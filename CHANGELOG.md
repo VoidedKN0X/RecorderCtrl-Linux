@@ -4,6 +4,18 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.22 (2026-12-29)
+
+Two recordings copied into the app's folder by hand at the very same moment are now two separate ones. Before, they shared one number inside the app, so that both could open together and renaming or deleting could meet the wrong one (found by reading the code).
+
+**Better:** "Rename" has the cursor in its field, with the old name ready to be typed over.
+
+**Better:** when you turn the phone while typing, or the keyboard opens, the field you type in stays in sight and you go on typing in it.
+
+**Better:** with the phone on its side, pages scroll to their last line above the tabs, and the symbol on the Profile page is square again.
+
+Checked on a Fairphone 6 with made-up recordings and a test build of the same code: update from 1.0.21 with a PIN, a wrong PIN refused, renaming, the transcript button, large text. The rest was checked on a PC with the phone's system: 30 recordings with the same time, each played, saved, shared, renamed and deleted on its own, also after a restart, and holding, tapping and scrolling with a stand-in for a finger. Not tried: turning the phone itself, a real finger, and the real microphone with this version.
+
 ## v1.0.21 (2026-12-28)
 
 A recording you rename while the phone's keyring doesn't answer gets its bookmarks and date back once the keyring answers. Before, it could lose them. While the keyring hasn't answered yet, the list no longer says that there are no recordings.

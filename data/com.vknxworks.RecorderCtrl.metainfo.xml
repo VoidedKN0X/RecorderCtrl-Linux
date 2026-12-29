@@ -92,6 +92,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.22" date="2026-12-29">
+      <description>
+        <p>Two recordings copied into the app's folder by hand at the very same moment are now two separate ones. Before, they shared one number inside the app, so that both could open together and renaming or deleting could meet the wrong one (found by reading the code).</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.22</url>
+    </release>
     <release version="1.0.21" date="2026-12-28">
       <description>
         <p>A recording you rename while the phone's keyring doesn't answer gets its bookmarks and date back once the keyring answers. Before, it could lose them. While the keyring hasn't answered yet, the list no longer says that there are no recordings.</p>
