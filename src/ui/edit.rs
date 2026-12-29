@@ -69,9 +69,14 @@ fn range_slider(dur: i64, start: Rc<Cell<i64>>, end: Rc<Cell<i64>>, changed: Rc<
     }
     {
         let (start, end, which, origin, da2, changed) = (start.clone(), end.clone(), which.clone(), origin.clone(), da.clone(), changed.clone());
-        drag.connect_drag_update(move |_, dx, _| {
+        drag.connect_drag_update(move |g, dx, dy| {
             if which.get() == 0 {
                 return;
+            }
+            // By finger the page took a drag to the right (back), and the start stayed where it was.
+            // (Also at the left edge: the start stands there.)
+            if dx.abs() > 8.0 && dx.abs() > dy.abs() {
+                g.set_state(gtk::EventSequenceState::Claimed);
             }
             set(&start, &end, which.get(), to_ms(&da2, origin.get() + dx), dur);
             changed();
