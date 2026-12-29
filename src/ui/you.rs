@@ -99,7 +99,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     card.set_margin_top(10);
     card.set_margin_bottom(14);
     card.set_margin_start(4);
-    let tile = gtk::Box::builder().css_classes(["avatar-tile"]).valign(gtk::Align::Center).build();
+    let tile = gtk::Box::builder().css_classes(["avatar-tile"]).valign(gtk::Align::Center).hexpand(false).build();
     let i = icon("phone-symbolic", 30, &[]);
     i.set_hexpand(true);
     tile.append(&i);

@@ -476,6 +476,7 @@ pub fn choice_sheet<T: Clone + PartialEq + 'static>(parent: &impl IsA<gtk::Widge
 /// A dialog with one text field (TextInputDialog).
 pub fn text_input_dialog(parent: &impl IsA<gtk::Widget>, title: &str, field: &str, confirm_label: &str, initial: &str, on: impl Fn(String) + 'static) {
     let e = adw::EntryRow::builder().title(field).text(initial).activates_default(true).build();
+    let field_first = e.clone();
     let lb = gtk::ListBox::builder().css_classes(["boxed-list"]).selection_mode(gtk::SelectionMode::None).build();
     lb.append(&e);
     let d = adw::AlertDialog::new(Some(title), None);
@@ -491,7 +492,7 @@ pub fn text_input_dialog(parent: &impl IsA<gtk::Widget>, title: &str, field: &st
     });
     d.connect_map(|d| whole_buttons(d.upcast_ref()));
     d.present(Some(parent));
-    lb.grab_focus();
+    field_first.grab_focus();
 }
 
 /// A small, bold, spaced label above a group of things (CtrlLabel).
@@ -574,7 +575,7 @@ pub fn follows_width(view: &gtk::TextView) {
     let (width, view) = (std::cell::Cell::new(0.0), view.downgrade());
     a.connect_page_size_notify(move |a| {
         let before = width.replace(a.page_size());
-        if let (Some(v), true) = (view.upgrade(), before > 0.0 && before != a.page_size()) {
+        if let (Some(v), true) = (view.upgrade(), before != a.page_size()) {
             // (After this layout.)
             v.add_tick_callback(|v, _| {
                 v.queue_resize();

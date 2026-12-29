@@ -334,8 +334,12 @@ pub fn load(active: Option<&Path>) {
         }
     }
     let mut all: Vec<Recording> = known;
-    for f in found {
+    for mut f in found {
         if !all.iter().any(|r| r.file == f.file) {
+            // (Two files copied in within the same millisecond: each needs an id of its own.)
+            while all.iter().any(|r| r.id == f.id) {
+                f.id += 1;
+            }
             all.push(f);
         }
     }

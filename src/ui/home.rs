@@ -104,7 +104,8 @@ fn floating_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'s
 
 pub fn page(win: &Window) -> adw::NavigationPage {
     // (A page that is not shown says nothing about how wide the shown one is.)
-    let stack = adw::ViewStack::builder().hhomogeneous(false).build();
+    // (Each tab as high as it needs to be, not as the highest of them: with the keyboard open there is little height.)
+    let stack = adw::ViewStack::builder().hhomogeneous(false).vhomogeneous(false).build();
     let tabs = [("record", t("Record"), "audio-input-microphone-symbolic"), ("recordings", t("Recordings"), "recorderctrl-graphic-eq-symbolic")];
     for (name, title, icon) in tabs {
         let content: gtk::Widget = match name {
@@ -126,6 +127,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     bar_blur.set_halign(gtk::Align::Center);
     bar_blur.set_valign(gtk::Align::End);
     overlay.add_overlay(&bar_blur);
+    crate::ui::room::bar(win.widget(), &bar_blur);
     // RECORDERCTRL_TEST_FRAMES=12: after 12 s, scrolls the visible list for 4 s and prints the frame times.
     #[cfg(feature = "testhooks")]
     if crate::test_mode() {

@@ -329,7 +329,7 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
             let (w, r2) = (win.clone(), r.clone());
             actions.append(&square_button("document-edit-symbolic", t("Rename"), move || {
                 let id = r2.id;
-                text_input_dialog(w.widget(), t("Rename"), "", t("Save"), &r2.name, move |name| {
+                text_input_dialog(w.widget(), t("Rename"), t("Name"), t("Save"), &r2.name, move |name| {
                     if !name.trim().is_empty() {
                         std::thread::spawn(move || recordings::rename(id, &name));
                     }

@@ -1,5 +1,6 @@
 {
 "It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Es ist nicht klar, ob die neue PIN gespeichert wurde. Gib sie noch einmal ein. Bis das klappt, kann jede der beiden PINs die App öffnen.",
+"Name": "Name",
 "Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
 "A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Ein Fingerabdruck wurde hinzugefügt oder entfernt. Entsperre mit deiner PIN und schalte dann das Entsperren per Fingerabdruck wieder ein.",
 "Couldn't delete everything. Is this phone's storage full or read-only?": "Es konnte nicht alles gelöscht werden. Ist der Speicher dieses Telefons voll oder schreibgeschützt?",
