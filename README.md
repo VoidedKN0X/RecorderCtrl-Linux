@@ -63,7 +63,7 @@ Part of the Ctrl series by VKNXWorks.
   1 hour away, or only when the app restarts. "Forgot PIN?" resets RecorderCtrl and deletes the recordings
   kept in it. A running recording keeps going while the app is locked
 - **English, Dutch, French and German**, following the phone's language
-- **Ctrl Tonal look**, as in RecorderCtrl 0.13 for Android: every screen built from deep tones of one
+- **Ctrl Tonal look**, as in RecorderCtrl for Android: every screen built from deep tones of one
   colour family (soft light ones in light mode), worked out from the phone's accent colour ("Colour from
   wallpaper", on by default) or RecorderCtrl's own mint; settings lists as solid rounded blocks with icons
   in small tiles, accent switches with a white knob and a light tick, the recording time inside the
@@ -134,7 +134,7 @@ Found a security problem? Please don't open a public issue: [report it privately
 window out of screenshots or the app switcher, so those two switches are left out. **Android's share
 sheet** doesn't exist: Share opens the "Open with" app chooser with a copy named after the recording, and
 "Share the text" of a transcript copies it to the clipboard. **The phone's screen lock for "Forgot PIN?"**:
-there is no API for apps to ask for it, so the reset is confirmed in the app. **Unrestricted battery use**
+there is no API for apps to ask for it, so the system asks for your phone's password instead. **Unrestricted battery use**
 for "Transcribe while charging" is an Android setting; on Linux RecorderCtrl simply keeps running in the
 background while the setting is on (and starts at login for it). **Pausing for internet calls in other
 apps**: only calls in the Calls app (phone and SIP) and ModemManager can be seen. **Apps asking Android for
