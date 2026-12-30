@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.25 (2026-12-30)
+
+With the phone on its side, the page for your PIN goes back to its top after a wrong PIN, so you see "Wrong PIN" or how long to wait. Before, that text stayed out of sight when you had scrolled down to the lower digits. The turning circle that shows RecorderCtrl is busy is visible again. Checked on a Fairphone 6 with made-up data and a test build of the same code: updated from 1.0.24 with a PIN, a wrong PIN refused, PIN changed, after a restart the old one is refused and the new one opens. On a PC with the phone's system: the lock page on its side at two text sizes with wrong PINs, the wait and the right PIN, the circle, and 100 starts with and without a PIN. Not tried: turning the phone itself, a real finger.
+
 ## v1.0.24 (2026-12-30)
 
 "Forgot PIN?" says what it waits for, and erases nothing when RecorderCtrl was opened or locked again in the meantime. With a real keyboard, Enter on the lock page gives your PIN instead of typing a digit once more. Long headings in the settings take a second line, and the privacy text says plainly that RecorderCtrl never connects to the internet.
