@@ -95,7 +95,7 @@ pub fn view(win: &Window) -> gtk::Widget {
             shown_job.set(job.as_ref().map(|j| j.recording_id));
             if all.is_empty() && !recordings::loaded() {
                 // Not read yet: the keyring can take its time, or asks for its password.
-                list.append(&gtk::Spinner::builder().spinning(true).width_request(32).height_request(32).halign(gtk::Align::Center).margin_top(48).build());
+                list.append(&adw::Spinner::builder().width_request(32).height_request(32).halign(gtk::Align::Center).margin_top(48).build());
                 return;
             }
             if all.is_empty() {
