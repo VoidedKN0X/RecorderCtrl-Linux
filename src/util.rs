@@ -70,10 +70,12 @@ pub fn when_text(ms: i64) -> String {
         && same(&d, &y) {
             return f("Yesterday {time}", &[("time", &t)]);
         }
+    // (In German the day has a dot: "29. Dez.")
+    let day = format!("{}{} {}", d.day_of_month(), if lang() == "de" { "." } else { "" }, month(d.month()));
     if d.year() == now.year() {
-        format!("{} {} {t}", d.day_of_month(), month(d.month()))
+        format!("{day} {t}")
     } else {
-        format!("{} {} {}", d.day_of_month(), month(d.month()), d.year())
+        format!("{day} {}", d.year())
     }
 }
 

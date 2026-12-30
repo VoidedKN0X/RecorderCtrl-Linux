@@ -1,4 +1,5 @@
 {
+"Recordings and transcripts": "Aufnahmen und Transkripte",
 "It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Es ist nicht klar, ob die neue PIN gespeichert wurde. Gib sie noch einmal ein. Bis das klappt, kann jede der beiden PINs die App öffnen.",
 "Name": "Name",
 "Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
@@ -138,8 +139,8 @@
 "Play": "Abspielen",
 "Play the selection": "Auswahl abspielen",
 "Playing": "Wird abgespielt",
-"Show the recording's name in the phone's media controls instead of \"Playing a recording\". They also show on the lock screen.": "Den Namen der Aufnahme in der Mediensteuerung des Telefons zeigen statt „Eine Aufnahme wird abgespielt“. Sie erscheint auch auf dem Sperrbildschirm.",
-"Name in the media controls": "Name in der Mediensteuerung",
+"Show the recording's name in the phone's media controls instead of \"Playing a recording\". They also show on the lock screen.": "Den Namen der Aufnahme in der Medien­steuerung des Telefons zeigen statt „Eine Aufnahme wird abgespielt“. Sie erscheint auch auf dem Sperrbildschirm.",
+"Name in the media controls": "Name in der Medien­steuerung",
 "Playing a recording": "Eine Aufnahme wird abgespielt",
 "Privacy and security": "Datenschutz und Sicherheit",
 "Profile": "Profil",

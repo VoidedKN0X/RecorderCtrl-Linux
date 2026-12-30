@@ -70,7 +70,9 @@ pub fn view(win: &Window) -> gtk::Widget {
     let col = column();
     let title_box = vbox(0);
     col.append(&title_box);
-    let search = gtk::SearchEntry::builder().placeholder_text(t("Search recordings and transcripts")).build();
+    let search = gtk::SearchEntry::builder().placeholder_text(t("Recordings and transcripts")).build();
+    crate::ui::hint::fits(&search);
+    crate::ui::widgets::said_as(&search, t("Recordings and transcripts"));
     search.update_property(&[gtk::accessible::Property::Label(t("Search recordings and transcripts"))]);
     search.set_text(&QUERY.with(|q| q.borrow().clone()));
     col.append(&search);

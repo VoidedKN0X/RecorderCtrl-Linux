@@ -577,6 +577,7 @@ pub fn choice_sheet<T: Clone + PartialEq + 'static>(parent: &impl IsA<gtk::Widge
 /// A dialog with one text field (TextInputDialog).
 pub fn text_input_dialog(parent: &impl IsA<gtk::Widget>, title: &str, field: &str, confirm_label: &str, initial: &str, on: impl Fn(String) + 'static) {
     let e = adw::EntryRow::builder().title(field).text(initial).activates_default(true).build();
+    crate::ui::hint::fits(&e);
     let field_first = e.clone();
     let lb = gtk::ListBox::builder().css_classes(["boxed-list"]).selection_mode(gtk::SelectionMode::None).build();
     lb.append(&e);
@@ -684,4 +685,15 @@ pub fn follows_width(view: &gtk::TextView) {
             });
         }
     });
+}
+
+/// The name of a field for a screen reader, where the field shows it as a hint only.
+pub fn said_as(e: &impl IsA<gtk::Editable>, name: &str) {
+    let e: &gtk::Editable = e.as_ref();
+    // (An entry has the focus itself; in an entry row it is the text in it, named by a label that may be empty.)
+    e.update_property(&[gtk::accessible::Property::Label(name)]);
+    if let Some(typed) = e.delegate().and_downcast::<gtk::Text>() {
+        typed.reset_relation(gtk::AccessibleRelation::LabelledBy);
+        typed.update_property(&[gtk::accessible::Property::Label(name)]);
+    }
 }

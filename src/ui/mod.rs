@@ -18,6 +18,7 @@ pub mod recordings;
 pub mod settings;
 mod title_slot;
 pub mod transcript;
+pub mod hint;
 pub mod widgets;
 pub mod window;
 pub mod you;
