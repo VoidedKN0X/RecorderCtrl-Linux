@@ -92,6 +92,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.24" date="2026-12-30">
+      <description>
+        <p>"Forgot PIN?" says what it waits for, and erases nothing when RecorderCtrl was opened or locked again in the meantime. With a real keyboard, Enter on the lock page gives your PIN instead of typing a digit once more. Long headings in the settings take a second line, and the privacy text says plainly that RecorderCtrl never connects to the internet.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.24</url>
+    </release>
     <release version="1.0.23" date="2026-12-29">
       <description>
         <p>On "Trim or cut" both handles follow your finger, also to the right. Before, the start could only be set with the + button: pulled slowly it stayed at the beginning, pulled quickly the page closed. Swiping back from the left edge still works above and below the handles.</p>

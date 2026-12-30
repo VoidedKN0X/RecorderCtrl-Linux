@@ -4,6 +4,10 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.24 (2026-12-30)
+
+"Forgot PIN?" says what it waits for, and erases nothing when RecorderCtrl was opened or locked again in the meantime. With a real keyboard, Enter on the lock page gives your PIN instead of typing a digit once more. Long headings in the settings take a second line, and the privacy text says plainly that RecorderCtrl never connects to the internet.
+
 ## v1.0.23 (2026-12-29)
 
 on "Trim or cut" both handles follow your finger, also to the right. Before, the start could only be set with the + button: pulled slowly it stayed at the beginning, pulled quickly the page closed. Swiping back from the left edge still works above and below the handles.
