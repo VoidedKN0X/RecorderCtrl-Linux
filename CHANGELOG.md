@@ -16,7 +16,7 @@ Tested on a PC with the phone's system and a made-up sound: 11 pages and small w
 
 ## v1.0.26 (2026-12-30)
 
-typed while the phone's keyring still asks for its password, it waits for the answer and says so, instead of failing after a few seconds. The password can be typed at leisure; RecorderCtrl then opens by itself.
+**PIN:** typed while the phone's keyring still asks for its password, it waits for the answer and says so, instead of failing after a few seconds. The password can be typed at leisure; RecorderCtrl then opens by itself.
 
 **Very large text:** titles of pages and of the sheets from the bottom wrap beside the buttons instead of being cut off or covered.
 
@@ -71,7 +71,7 @@ Checked on a PC with the phone's system: the pages and the questions at three te
 
 ## v1.0.18 (2026-12-26)
 
-A recording that can't be deleted completely stays in the list, and RecorderCtrl says so; before, it could disappear from the list while its file was still there (found by reading the code). No other program can start a recording any more: that takes a tap in RecorderCtrl. Turning on fingerprint unlock asks for your PIN first. Leaving the page for turning off the app lock while your PIN is still being checked now leaves the lock on. Tried on a Fairphone 6 with a test tone instead of the microphone and a stand-in for the fingerprint reader; a real finger was not tried.
+**Fixed:** A recording that can't be deleted completely stays in the list, and RecorderCtrl says so; before, it could disappear from the list while its file was still there (found by reading the code). No other program can start a recording any more: that takes a tap in RecorderCtrl. Turning on fingerprint unlock asks for your PIN first. Leaving the page for turning off the app lock while your PIN is still being checked now leaves the lock on. Tried on a Fairphone 6 with a test tone instead of the microphone and a stand-in for the fingerprint reader; a real finger was not tried.
 
 ## v1.0.17 (2026-12-25)
 
@@ -103,7 +103,7 @@ A recording that is cut off, for example by a crash, now keeps its sound: in Opu
 
 ## v1.0.10 (2026-12-22)
 
-Settings > Privacy and security > "Name in the media controls": the phone's media controls can show the recording's name instead of "Playing a recording" (off by default; not offered while the app lock is on). Tapping the tab you are on scrolls back to the top; messages at the bottom wrap instead of being cut off.
+**New:** Settings > Privacy and security > "Name in the media controls": the phone's media controls can show the recording's name instead of "Playing a recording" (off by default; not offered while the app lock is on). Tapping the tab you are on scrolls back to the top; messages at the bottom wrap instead of being cut off.
 
 ## v1.0.9 (2026-12-18)
 
