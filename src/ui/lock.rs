@@ -505,6 +505,26 @@ async fn owner_agrees(win: &Window, pad: &Pad) -> bool {
     yes
 }
 
+/// The lock can only go when the keyring is open, and its password question can take two minutes: asked before anything is
+/// deleted. False: it stayed shut, or the app was unlocked meanwhile; nothing may be erased.
+async fn keyring_opens(win: &Window, pad: &Pad) -> bool {
+    pad.set_enabled(false);
+    pad.set_message(t("Waiting for the keyring"), false);
+    pad.waits.set(true);
+    let at = lock::locks();
+    let open = rt::run(lock::keyring_opens()).await;
+    pad.waits.set(false);
+    pad.set_enabled(lock::lockout_remaining() == 0);
+    if !crate::ui::cover::shown(win.widget()) || lock::locks() != at || !pad.root.is_mapped() {
+        return false;
+    }
+    if !open {
+        pad.set_message(t("This phone's keyring didn't answer, so the lock is still on. Try again."), true);
+        pad.to_top();
+    }
+    open
+}
+
 /// "Forgot PIN?": the PIN can't be recovered, so every recording kept in RecorderCtrl is deleted,
 /// its settings are reset and the app lock is turned off. Copies saved to Recordings stay.
 fn forgot(win: &Window, pad: Option<Rc<Pad>>) {
@@ -517,7 +537,7 @@ fn forgot(win: &Window, pad: Option<Rc<Pad>>) {
             let pad = pad.clone();
             rt::spawn_local(async move {
                 let agreed = match &pad {
-                    Some(p) => owner_agrees(&w3, p).await,
+                    Some(p) => owner_agrees(&w3, p).await && keyring_opens(&w3, p).await,
                     None => false,
                 };
                 if !agreed {
