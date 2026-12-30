@@ -4,6 +4,16 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.27 (2026-12-30)
+
+**Very large text:** the hints in empty fields get smaller letters instead of being cut off, and a long German word in the settings breaks where it should.
+
+**Screen readers:** the search field is read out with its name.
+
+**German dates** are written with their dot ("29. Dez.").
+
+Tested on a PC with the phone's system and a made-up sound: 11 pages and small windows, light and dark, in normal and in very large text, in English, German and French, upright and on its side; the keyring shut, refused, and opened later, with and without a PIN, with the recordings and their names there again, and with the newer keyring service oo7, new and moved over; the PIN page with a keyboard and by touch, "Forgot PIN?" refused and agreed to; 400 starts, half of them locked. On a Fairphone 6: the update from 1.0.26 with a PIN, a wrong and the right PIN, "Forgot PIN?" refused, five starts while locked. Not tried: the phone's microphone, its own password prompt and fingerprint reader.
+
 ## v1.0.26 (2026-12-30)
 
 typed while the phone's keyring still asks for its password, it waits for the answer and says so, instead of failing after a few seconds. The password can be typed at leisure; RecorderCtrl then opens by itself.
