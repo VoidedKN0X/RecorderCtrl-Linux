@@ -47,7 +47,10 @@ pub fn tab_title(title: &str, label: Option<&str>) -> gtk::Box {
     if let Some(l) = label {
         b.append(&ctrl_label(l));
     }
-    b.append(&gtk::Label::builder().label(title).xalign(0.0).css_classes(["tab-title"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build());
+    let l = gtk::Label::builder().label(title).xalign(0.0).css_classes(["tab-title"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build();
+    // (A title of one long word gets smaller letters rather than a break inside it.)
+    crate::ui::fit::when_sized(&l, |l, width| crate::ui::widgets::word_fits(l, width - 40));
+    b.append(&l);
     b
 }
 

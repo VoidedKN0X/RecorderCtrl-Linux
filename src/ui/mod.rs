@@ -16,6 +16,7 @@ pub mod record;
 pub mod record_for;
 pub mod recordings;
 pub mod settings;
+mod title_slot;
 pub mod transcript;
 pub mod widgets;
 pub mod window;

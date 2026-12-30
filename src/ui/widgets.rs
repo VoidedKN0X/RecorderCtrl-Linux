@@ -222,6 +222,89 @@ pub fn switch_row(title: &str, subtitle: Option<&str>, icon_name: Option<&str>, 
 
 /// A sub screen's top bar (ScreenTopBar): a 44 square back button with a thin edge, then the title
 /// on the left, and actions on the right (pack_end).
+/// The top bar of a sheet. A title that doesn't fit on one line (large text, a long name) wraps instead of being cut off.
+pub fn sheet_bar(title: &str) -> adw::HeaderBar {
+    let l = gtk::Label::builder().label(title).max_width_chars(40).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).justify(gtk::Justification::Center).css_classes(["title"]).valign(gtk::Align::Center).build();
+    adw::HeaderBar::builder().title_widget(&super::title_slot::Slot::around(&l)).build()
+}
+
+/// Smaller letters when the widest word of `l` is wider than `room`.
+pub fn word_fits(l: &gtk::Label, room: i32) {
+    l.set_attributes(None);
+    l.set_wrap_mode(gtk::pango::WrapMode::Word);
+    let mut scale = 1.0;
+    for _ in 0..3 {
+        let word = l.measure(gtk::Orientation::Horizontal, -1).0;
+        if word <= room || room <= 0 {
+            break;
+        }
+        scale = f64::max(scale * room as f64 / word as f64 * 0.98, 0.65);
+        let small = gtk::pango::AttrList::new();
+        small.insert(gtk::pango::AttrFloat::new_scale(scale));
+        l.set_attributes(Some(&small));
+    }
+    l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+}
+
+/// The title of a top bar: up to three lines at large text, two else, then "…". A word that alone is wider than the room
+/// the buttons leave gets smaller letters first, and breaks only when they'd be too small. `bar`: what stands in the bar.
+fn title_fits(title: &gtk::Label, bar: &adw::HeaderBar) {
+    fn fit(l: &gtk::Label, room: i32) {
+        use gtk::pango::{AttrFloat, AttrList, EllipsizeMode, WrapMode};
+        l.set_attributes(None);
+        if room <= 0 {
+            return;
+        }
+        l.set_lines(if gtk::Settings::default().is_some_and(|s| s.gtk_xft_dpi() > 98304) { 3 } else { 2 });
+        l.set_ellipsize(EllipsizeMode::None);
+        l.set_wrap_mode(WrapMode::Word);
+        let mut scale = 1.0;
+        for _ in 0..3 {
+            let word = l.measure(gtk::Orientation::Horizontal, -1).0;
+            if word <= room {
+                break;
+            }
+            scale = f64::max(scale * room as f64 / word as f64 * 0.98, 0.65);
+            let small = AttrList::new();
+            small.insert(AttrFloat::new_scale(scale));
+            l.set_attributes(Some(&small));
+        }
+        l.set_wrap_mode(WrapMode::WordChar);
+        l.set_ellipsize(EllipsizeMode::End);
+    }
+    // (The bar's own padding, and the gaps between what stands in it.)
+    fn beside(l: &gtk::Label, bar: &adw::HeaderBar) -> i32 {
+        fn walk(w: &gtk::Widget, title: &gtk::Widget) -> i32 {
+            if w == title || !w.is_visible() {
+                return 0;
+            }
+            if w.is::<gtk::Button>() || w.is::<gtk::MenuButton>() {
+                return w.measure(gtk::Orientation::Horizontal, -1).1 + 7;
+            }
+            let (mut sum, mut c) = (0, w.first_child());
+            while let Some(x) = c {
+                sum += walk(&x, title);
+                c = x.next_sibling();
+            }
+            sum
+        }
+        walk(bar.upcast_ref(), l.upcast_ref()) + 40
+    }
+    let b = bar.downgrade();
+    let again = move |l: &gtk::Label, width: i32| {
+        if let Some(b) = b.upgrade().filter(|_| width > 0) {
+            fit(l, width - beside(l, &b));
+        }
+    };
+    let b2 = again.clone();
+    crate::ui::fit::when_sized(title, move |l, width| again(l, width));
+    title.connect_label_notify(move |l| {
+        if l.is_mapped() {
+            b2(l, l.root().map_or(0, |r| r.width()));
+        }
+    });
+}
+
 #[derive(Clone)]
 pub struct BackBar {
     pub hb: adw::HeaderBar,
@@ -242,8 +325,10 @@ impl BackBar {
             None => back.set_action_name(Some("navigation.pop")),
         }
         hb.pack_start(&back);
-        let tl = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["back-title"]).build();
-        hb.pack_start(&tl);
+        let tl = gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["back-title"]).build();
+        // (Beside the buttons at the other end, not under them.)
+        hb.pack_start(&super::title_slot::Slot::around(&tl));
+        title_fits(&tl, &hb);
         let me = BackBar { hb, title: tl };
         me.set_title(title);
         me
@@ -319,9 +404,7 @@ pub fn confirm(parent: &impl IsA<gtk::Widget>, title: &str, body: &str, confirm_
 /// A bottom sheet on the phone (CtrlSheet): a dialog with a title and scrolling content.
 pub fn sheet(parent: &impl IsA<gtk::Widget>, title: &str, content: &impl IsA<gtk::Widget>) -> adw::Dialog {
     let tv = adw::ToolbarView::new();
-    let hb = adw::HeaderBar::new();
-    hb.set_title_widget(Some(&adw::WindowTitle::new(title, "")));
-    tv.add_top_bar(&hb);
+    tv.add_top_bar(&sheet_bar(title));
     let s = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(content).build();
     tv.set_content(Some(&s));
     let d = adw::Dialog::builder().child(&tv).content_width(480).build();
@@ -469,7 +552,7 @@ pub fn choice_sheet<T: Clone + PartialEq + 'static>(parent: &impl IsA<gtk::Widge
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).margin_start(12).margin_end(12).margin_bottom(16).build();
     let d = adw::Dialog::builder().content_width(480).title(title).build();
     let tv = adw::ToolbarView::new();
-    tv.add_top_bar(&adw::HeaderBar::new());
+    tv.add_top_bar(&sheet_bar(title));
     let sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(560).child(&list).build();
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
