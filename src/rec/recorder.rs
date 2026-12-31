@@ -214,7 +214,7 @@ fn default_source() -> Option<gst::Element> {
         e.set_property_from_str("wave", if w.is_empty() { "sine" } else { &w });
         return Some(e);
     }
-    for name in ["pipewiresrc", "pulsesrc", "autoaudiosrc"] {
+    for name in ["pipewiresrc", "pulsesrc"] {
         if let Ok(e) = gst::ElementFactory::make(name).build() {
             return Some(e);
         }
