@@ -11,6 +11,7 @@ pub mod fit;
 pub mod home;
 pub mod cover;
 pub mod lock;
+pub mod panel;
 pub mod unreadable;
 pub mod record;
 pub mod record_for;

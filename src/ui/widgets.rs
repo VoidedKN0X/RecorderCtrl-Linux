@@ -543,6 +543,7 @@ pub fn action_sheet(parent: &impl IsA<gtk::Widget>, title: &str, subtitle: Optio
         });
         list.append(&r);
     }
+    super::panel::scrolls(&d, parent);
     d.present(Some(parent));
     d
 }
