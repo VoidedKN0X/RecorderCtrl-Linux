@@ -4,6 +4,14 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.30 (2026-12-31)
+
+**Fixed:** **The app could, rarely, close by itself while a window to choose or save a file closed (a fault in GTK).** It no longer does.
+
+- When the phone's sound service isn't there, "Record" says that it couldn't record.
+
+Tested on a PC with the phone's system: every setting changed and kept after ending the app, a recording cut and exported, the file opened; "Record" without a sound service. On a Fairphone 6: the update from 1.0.29 with a PIN, a wrong and the right PIN, and locking again.
+
 ## v1.0.29 (2026-12-31)
 
 **Fixed:** **The panel "Export" of a transcript can be used with the phone on its side.** It was higher than the screen there, and its last rows ("Transcribe again", "Delete the transcript") stood below the edge with no way to them. Now its content scrolls; with the phone upright it looks as before. In very large text a message at the bottom no longer breaks a word where the whole word has room. After turning the phone back upright the window no longer stays wider than the screen because of a large number. Tested on a PC with the phone's system and a made-up sound: the pages at 360 pixels wide in German and French, in normal and larger text, and the panel also on its side and in very large text. On a Fairphone 6: the export panel in English and German, and the update from 1.0.28 with a PIN, a wrong and the right one, and the lock when the app is covered. Not tried: a real recording from the microphone.

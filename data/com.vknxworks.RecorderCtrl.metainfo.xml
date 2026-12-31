@@ -92,6 +92,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.30" date="2026-12-31">
+      <description>
+        <p>The app could, rarely, close by itself while a window to choose or save a file closed (a fault in GTK). It no longer does.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.30</url>
+    </release>
     <release version="1.0.29" date="2026-12-31">
       <description>
         <p>The panel "Export" of a transcript can be used with the phone on its side. It was higher than the screen there, and its last rows ("Transcribe again", "Delete the transcript") stood below the edge with no way to them. Now its content scrolls; with the phone upright it looks as before. In very large text a message at the bottom no longer breaks a word where the whole word has room. After turning the phone back upright the window no longer stays wider than the screen because of a large number. Tested on a PC with the phone's system and a made-up sound: the pages at 360 pixels wide in German and French, in normal and larger text, and the panel also on its side and in very large text. On a Fairphone 6: the export panel in English and German, and the update from 1.0.28 with a PIN, a wrong and the right one, and the lock when the app is covered. Not tried: a real recording from the microphone.</p>
