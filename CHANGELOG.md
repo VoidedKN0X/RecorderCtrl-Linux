@@ -4,6 +4,14 @@ What changed in each release of RecorderCtrl for Linux, newest first. Every rele
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.RecorderCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.31 (2027-01-02)
+
+**Fixed:** scrolling the list with a finger that began on the slider of an open recording no longer moves the slider. And the slider of a recording that isn't playing stays at the beginning; before, it could be moved without any effect.
+
+**Improved:** With the phone on its side and the keyboard open, a long title takes one line instead of two, and the field you type in stays in sight in a few more cases.
+
+**Under the hood:** the libraries for the connection to the keyring are up to date. A file that is being saved for the first time at the very moment it is read is no longer taken for a damaged one.
+
 ## v1.0.30 (2026-12-31)
 
 **Fixed:** **The app could, rarely, close by itself while a window to choose or save a file closed (a fault in GTK).** It no longer does.

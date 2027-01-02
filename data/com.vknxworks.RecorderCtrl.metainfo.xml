@@ -92,6 +92,13 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.31" date="2027-01-02">
+      <description>
+        <p>Scrolling the list with a finger that began on the slider of an open recording no longer moves the slider. And the slider of a recording that isn't playing stays at the beginning; before, it could be moved without any effect.</p>
+        <p>With the phone on its side and the keyboard open, a long title takes one line instead of two, and the field you type in stays in sight in a few more cases.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RecorderCtrl-Linux/releases/tag/v1.0.31</url>
+    </release>
     <release version="1.0.30" date="2026-12-31">
       <description>
         <p>The app could, rarely, close by itself while a window to choose or save a file closed (a fault in GTK). It no longer does.</p>
