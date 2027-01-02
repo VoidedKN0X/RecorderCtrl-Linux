@@ -3,6 +3,7 @@ pub mod blurbar;
 pub mod calm;
 pub mod inview;
 pub mod room;
+pub mod slider;
 pub mod edit;
 #[cfg(feature = "testhooks")]
 pub mod frametest;

@@ -58,6 +58,8 @@ pub fn speed_text(s: f64) -> String {
 struct Card {
     play: gtk::Button,
     scale: Option<gtk::Scale>,
+    /// A finger is on the slider: what plays doesn't pull the knob from under it.
+    down: Rc<Cell<bool>>,
     time: Option<gtk::Label>,
     speed: Option<gtk::Button>,
     running: Option<(gtk::Label, gtk::ProgressBar)>,
@@ -173,6 +175,7 @@ fn update_player(cards: &Cards) {
         c.play.set_sensitive(can_play);
         let pos = if p.id == Some(*id) { p.position_ms } else { 0 };
         if let Some(s) = &c.scale
+            && !c.down.get()
             && s.widget_name() != "dragging" {
                 s.set_value(pos as f64 / c.duration.max(1) as f64);
             }
@@ -261,7 +264,7 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
         l.set_ellipsize(gtk::pango::EllipsizeMode::End);
         b.append(&l);
     }
-    let mut handles = Card { play: play.clone(), scale: None, time: None, speed: None, running: None, duration: r.duration_ms.max(1) };
+    let mut handles = Card { play: play.clone(), scale: None, down: Rc::default(), time: None, speed: None, running: None, duration: r.duration_ms.max(1) };
     if let Some(j) = running {
         let (rc, l, p) = running_card(j.progress);
         b.append(&rc);
@@ -273,15 +276,20 @@ fn card(win: &Window, r: &Recording, expanded: bool, has_transcript: bool, snip:
         scale.add_css_class("ctrl-scale");
         {
             let r2 = r.clone();
-            scale.connect_change_value(move |s, _, v| {
-                s.set_widget_name("dragging");
-                if player::state().id == Some(r2.id) {
-                    player::seek((v.clamp(0.0, 1.0) * r2.duration_ms as f64) as i64);
+            scale.connect_change_value(move |s, _, _| {
+                // (Nothing is loaded to move in yet: the knob stays at the beginning.)
+                if player::state().id != Some(r2.id) {
+                    return glib::Propagation::Stop;
                 }
+                s.set_widget_name("dragging");
                 let s2 = s.clone();
                 glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || s2.set_widget_name(""));
                 glib::Propagation::Proceed
             });
+        }
+        {
+            let r2 = r.clone();
+            handles.down = crate::ui::slider::sends(&scale, move |v| player::seek((v * r2.duration_ms as f64) as i64));
         }
         b.append(&scale);
         let row = hbox(8);
